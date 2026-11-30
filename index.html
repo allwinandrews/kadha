@@ -473,6 +473,49 @@ dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-n
 .dcard.under{scale:.94;filter:brightness(.72)}
 .dcard.pull{transition:scale .2s,filter .2s}
 @media (prefers-reduced-motion:reduce){.dcard{transition:none}}
+/* footer (2026-11-30): woven wall of every design, a stitch that sews across, brand + series index + contact */
+footer.foot{border-top:1px solid var(--line);padding:0 0 calc(28px + env(safe-area-inset-bottom));margin-top:40px;background:linear-gradient(#000,#070605 40%)}
+.fw{position:relative;display:flex;flex-direction:column;gap:14px;padding:34px 0 26px;overflow:hidden;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.fw-row{position:relative;height:calc(var(--fh,150px) + 18px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.fw-row.drag{cursor:grabbing}
+.fw-track{position:absolute;left:0;top:9px;display:flex;gap:14px;will-change:transform}
+.fw-tile{position:relative;flex:none;width:calc(var(--fh,150px) * .667);height:var(--fh,150px);padding:0;border:3px solid #1f1d1b;border-radius:6px;background:#111;overflow:hidden;cursor:pointer;
+ box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--ac,#444) 22%,transparent);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;-webkit-tap-highlight-color:transparent}
+.fw-tile::before{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--ac,#444);opacity:.85;z-index:1}
+.fw-tile img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.75) brightness(.78);transition:filter .3s;pointer-events:none}
+.fw-lab{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 9px;display:flex;flex-direction:column;gap:1px;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.88));opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+.fw-lab b{font:600 12px Inter,sans-serif;color:var(--ink);line-height:1.2}
+.fw-lab i{font-style:normal;font-size:11px;color:var(--mute)}
+.fw-tile:hover,.fw-tile:focus-visible{transform:translateY(-8px) scale(1.04);border-color:color-mix(in srgb,var(--ac,#666) 70%,#222);outline:none;box-shadow:0 18px 34px rgba(0,0,0,.7),0 0 26px -6px var(--ac,#444)}
+.fw-tile:hover img,.fw-tile:focus-visible img{filter:none}
+.fw-tile:hover .fw-lab,.fw-tile:focus-visible .fw-lab{opacity:1;transform:none}
+.fw-tile.opened{visibility:hidden}
+.fstitch{position:relative;height:2px;margin:0 auto;max-width:1100px;padding:0 24px}
+.fstitch span{display:block;height:2px;width:0;background:repeating-linear-gradient(90deg,var(--flame) 0 10px,transparent 10px 17px);transition:width 1.6s cubic-bezier(.3,.6,.2,1)}
+.fstitch.on span{width:100%}
+footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr) minmax(200px,1fr);gap:40px;padding-top:40px;padding-bottom:30px}
+.fbrand{display:flex;flex-direction:column;gap:6px}
+.fbrand img{width:132px;height:132px;margin:-22px 0 -18px -22px}
+.fbrand p{font-size:22px;color:var(--ink);margin:0}
+.foot h3{font:600 11px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+.fs-list{list-style:none;margin:0;padding:0;columns:2;column-gap:32px}
+.fs-list>li{break-inside:avoid;margin-bottom:6px}
+.fs-list a{display:flex;align-items:baseline;gap:8px;padding:5px 0;color:var(--ink);text-decoration:none;font-size:15px}
+.fs-list a .fs-c{font:600 11px Inter,sans-serif;color:var(--ac,#6f6a64);font-variant-numeric:tabular-nums}
+.fs-list a:hover .fs-n,.fs-list a:focus-visible .fs-n{text-decoration:underline;text-decoration-color:var(--flame);text-underline-offset:4px}
+.fs-sub{list-style:none;margin:0 0 4px 12px;padding:0 0 0 12px;border-left:1px dashed #3a3532}
+.fs-sub a{font-size:13px;color:#cfcac3;padding:3px 0}
+.fcontact{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.fbtn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:2px;border:1px solid #3a3532;background:transparent;color:var(--ink);font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:border-color .2s,background .2s}
+.fbtn:hover,.fbtn:focus-visible{border-color:var(--ink);outline:none}
+.fbtn.wa{background:var(--wa);border-color:var(--wa);color:#04210f}
+.flink{color:var(--mute);font-size:14px;margin-top:4px}
+.flink:hover{color:var(--ink)}
+.fsmall{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-top:18px;border-top:1px solid var(--line);color:#6f6a64;font-size:12px}
+@media (max-width:900px){footer .fgrid{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}.fbrand img{width:96px;height:96px;margin:-14px -8px -14px -16px}}
+@media (max-width:560px){footer.foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.fw{--fh:118px;gap:10px;padding:26px 0 20px}footer .fgrid{grid-template-columns:1fr;gap:30px}.fs-list{columns:1}.fbtn{width:100%;justify-content:center}.fcontact{align-items:stretch}}
+@media (prefers-reduced-motion:reduce){.fw-tile,.fw-tile img,.fw-lab,.fstitch span{transition:none}}
 </style>
 </head>
 <body>
@@ -680,10 +723,24 @@ dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-n
  </div>
 </dialog>
 
-<footer><div class="wrap">
- <span>© 2026 Kadha · Every story, stitched.</span>
- <span>Instagram: <a href="https://www.instagram.com/wearkadha/" id="ig" target="_blank" rel="noopener noreferrer">@wearkadha</a></span>
-</div></footer>
+<footer class="foot">
+ <div class="fw" id="fw" role="region" aria-label="Every Kadha design"></div>
+ <div class="fstitch" aria-hidden="true"><span></span></div>
+ <div class="wrap fgrid">
+  <div class="fbrand">
+   <img src="img/logo.svg" alt="Kadha" width="120" height="120" loading="lazy" decoding="async">
+   <p class="serif">Every story, stitched.</p>
+  </div>
+  <nav class="fseries" id="fseries" aria-label="Series"></nav>
+  <div class="fcontact">
+   <h3>Talk to us</h3>
+   <button class="fbtn wa" type="button" data-topic="general"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>Enquire on WhatsApp</button>
+   <button class="fbtn" type="button" data-topic="firstrun">Join the first run</button>
+   <a class="flink" href="https://www.instagram.com/wearkadha/" id="ig" target="_blank" rel="noopener noreferrer">Instagram @wearkadha</a>
+  </div>
+ </div>
+ <div class="wrap fsmall"><span>© 2026 Kadha</span><span>Designs shown as digital stitch previews.</span></div>
+</footer>
 
 <script>
 // sound: synthesised swipe/zoom cues plus one real embroidery-machine loop (snd/stitch.mp3, CC0, 24 KB). Only after the visitor's first tap/key; mute toggle remembered per browser.
@@ -1203,7 +1260,7 @@ dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-n
   // keyboard, a trackpad swipe) to spin it; it settles on the nearest design. Tap the design facing you to open it,
   // tap one at the side to bring it round. Short series are repeated round the drum so it always reads as a full reel
   // (the repeats are decorative copies; only the real cards count anywhere else on the page).
-  let list = [], idx = 0, card = null, zoom = false, ar = 0.678, busy = false;
+  let list = [], idx = 0, card = null, zoom = false, ar = 0.678, busy = false, openFrom = null;
   const guard = (an, ms) => Promise.race([an.finished.catch(() => {}), new Promise(res => setTimeout(res, ms + 250))]).then(() => { try { an.finish(); } catch (_) {} });
   const cyls = [];
   function mod(a, n) { return ((a % n) + n) % n; }
@@ -1452,6 +1509,8 @@ dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-n
     if (busy || view.open) return;
     open(cs, i);
   }
+  // other parts of the page (the footer wall) open a design from their own tile; the drum behind turns to it too
+  window.kadhaOpen = (c, from) => { const C = c && c._cyl; if (!C || busy || view.open) return; spinTo(c); open(C.cs, C.cs.indexOf(c), from); };
   // Masterpieces artist tabs: the current reel spins away and fades, the next artist's reel spins in and settles;
   // the underline slides to the new tab and the section eases to its new height. Sticky-bar artist links open the tab.
   if (TAB) {
@@ -1546,33 +1605,33 @@ dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-n
     const an = f.animate(kf, { duration: back ? 420 : 600, easing: back ? "cubic-bezier(.4,0,.2,1)" : "cubic-bezier(.2,.8,.2,1)" });
     return guard(an, back ? 420 : 600).then(() => f);
   }
-  function open(cs, i) {
-    list = cs; idx = i; card = cs[i]; fill(card);
-    const cb = cardBox(faceOf(card));
+  function open(cs, i, from) {
+    list = cs; idx = i; card = cs[i]; fill(card); openFrom = from || null;
+    const src0 = openFrom || faceOf(card), cb = cardBox(src0);
     view.classList.remove("in", "out"); view.showModal(); size(); if (window.KS) KS.zoomIn();
-    faceOf(card).classList.add("opened"); frame.style.visibility = "hidden";
+    src0.classList.add("opened"); frame.style.visibility = "hidden";
     const to = frame.getBoundingClientRect();                                      // reading the layout here makes the dialog's start state stick
     fly(cb, to, false).then(f => { frame.style.visibility = ""; if (f) f.remove(); });
     view.classList.add("in");
   }
   function go(d) {
     if (list.length < 2) return;
-    document.querySelectorAll(".cyl .opened").forEach(x => x.classList.remove("opened"));
+    document.querySelectorAll(".cyl .opened, .fw .opened").forEach(x => x.classList.remove("opened")); openFrom = null;
     if (window.KS) KS.swipe(); idx = (idx + d + list.length) % list.length; card = list[idx]; spinTo(card); faceOf(card).classList.add("opened"); fill(card);
     if (!still.matches) frame.animate([{ opacity: 0, transform: `translateX(${d * 40}px)` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "ease-out" });
   }
   let closing = false;
   function close(toCard = true) {
     if (closing || !view.open) return; closing = true; if (window.KS) KS.zoomOut();
-    const c = card, cf = faceOf(card), from = frame.getBoundingClientRect();
+    const c = card, cf = openFrom || faceOf(card), from = frame.getBoundingClientRect();
     setZoom(false); view.classList.remove("in");
-    const done = () => { document.querySelectorAll(".cyl .opened").forEach(x => x.classList.remove("opened")); view.classList.remove("out"); closing = false; };
+    const done = () => { document.querySelectorAll(".cyl .opened, .fw .opened").forEach(x => x.classList.remove("opened")); view.classList.remove("out"); closing = false; openFrom = null; };
     if (!toCard || still.matches) { view.close(); done(); return; }
     view.classList.add("out"); frame.style.visibility = "hidden";                 // the backdrop fades while the card flies home
     fly(cardBox(cf), from, true).then(f => { if (f) f.remove(); view.close(); frame.style.visibility = ""; done(); });
   }
   view.addEventListener("cancel", e => { e.preventDefault(); close(); });
-  view.addEventListener("close", () => { if (card) { const c = card; document.querySelectorAll(".cyl .opened").forEach(x => x.classList.remove("opened")); setTimeout(() => { if (!document.getElementById("dlg").open) (c._cyl ? c._cyl.stage : c).focus({ preventScroll: true }); }, 0); } });
+  view.addEventListener("close", () => { if (card) { const c = card, back = openFrom; document.querySelectorAll(".cyl .opened, .fw .opened").forEach(x => x.classList.remove("opened")); setTimeout(() => { if (!document.getElementById("dlg").open) (back && back.isConnected ? back : c._cyl ? c._cyl.stage : c).focus({ preventScroll: true }); }, 0); } });
   view.addEventListener("click", e => { if (e.target === view || e.target.classList.contains("v-stage") || e.target.classList.contains("v-pic")) close(); });
   $("v-x").addEventListener("click", () => close());
   $("v-prev").addEventListener("click", () => go(-1));
@@ -1964,6 +2023,110 @@ dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-n
   }).observe(root);
   applyMode(false);
   set(0, "init");
+})();
+</script>
+<script>
+// footer: a woven wall of every design (built from the stories section, so it follows whatever is on the site), a running
+// stitch that sews across as the footer arrives, and a series index with live counts. Two rows drift in opposite
+// directions like threads on a loom; hover/touch pauses them, a drag moves them, a tap opens that design in the viewer.
+(function () {
+  const fw = document.getElementById("fw"); if (!fw) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const cards = [...document.querySelectorAll("#stories .card")]; if (!cards.length) return;
+  const headOf = c => { const g = c.closest(".grid"); let h = g && g.previousElementSibling; return h && h.classList.contains("series") ? h : null; };
+  const seriesName = c => { const h = headOf(c); if (!h) return ""; const ap = c.closest(".apanel"); return ap ? (ap.querySelector(".series.sub .st") || h.querySelector(".st")).textContent.trim() : (h.dataset.name || h.querySelector(".st").textContent.trim()); };
+  const accent = c => { const ap = c.closest(".apanel"), h = ap ? ap.querySelector(".series.sub") : headOf(c); return h ? getComputedStyle(h).getPropertyValue("--ac").trim() : ""; };
+  const tile = (c, dup) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "fw-tile"; b._card = c;
+    const nm = c.querySelector("h3").textContent.trim(), ml = (c.querySelector(".ml") || {}).textContent || "";
+    if (dup) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); } else b.setAttribute("aria-label", "Open " + nm + (seriesName(c) ? ", " + seriesName(c) : ""));
+    const ac = accent(c); if (ac) b.style.setProperty("--ac", ac);
+    const im = document.createElement("img"); im.src = c.querySelector("img").getAttribute("src"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.draggable = false;
+    const lab = document.createElement("span"); lab.className = "fw-lab"; lab.innerHTML = "<b></b><i></i>"; lab.firstChild.textContent = nm; lab.lastChild.textContent = ml;
+    b.append(im, lab); return b;
+  };
+  const half = Math.ceil(cards.length / 2), sets = [cards.slice(0, half), cards.slice(half).reverse()];
+  const rows = sets.map((set, r) => {
+    const row = document.createElement("div"); row.className = "fw-row"; const tr = document.createElement("div"); tr.className = "fw-track";
+    set.forEach(c => tr.appendChild(tile(c, false))); set.forEach(c => tr.appendChild(tile(c, true)));   // second copy: seamless loop
+    row.appendChild(tr); fw.appendChild(row);
+    return { row, tr, x: r ? -1 : 0, v: r ? 18 : -18, w: 0, drag: false, hover: false };
+  });
+  // motion: one frame loop; each row loops over half its track width (the duplicate set makes the seam invisible)
+  let raf = 0, last = 0, seen = false;
+  const viewOpen = () => { const v = document.getElementById("view"); return v && v.open; };
+  function measure() { rows.forEach(R => { R.w = R.tr.scrollWidth / 2; if (R.x === -1) R.x = -R.w * 0.37; }); }
+  function frame(t) {
+    const dt = Math.min(50, last ? t - last : 16) / 1000; last = t;
+    for (const R of rows) {
+      if (!R.drag && !R.hover && !viewOpen() && !still.matches) R.x += R.v * dt;
+      if (R.w) { while (R.x <= -R.w) R.x += R.w; while (R.x > 0) R.x -= R.w; }
+      R.tr.style.transform = `translate3d(${R.x.toFixed(2)}px,0,0)`;
+    }
+    raf = seen && !document.hidden ? requestAnimationFrame(frame) : 0; if (!raf) last = 0;
+  }
+  const kick = () => { if (!raf && seen) raf = requestAnimationFrame(frame); };
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) { measure(); kick(); } }, { rootMargin: "120px 0px" }).observe(fw);
+  else { seen = true; measure(); kick(); }
+  document.addEventListener("visibilitychange", kick);
+  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(fw);
+  // hover pauses (mouse); drag moves the row and lets go with a little glide; a tap opens the design
+  rows.forEach(R => {
+    let id = null, sx = 0, sy = 0, x0 = 0, moved = false, lx = 0, lt = 0, vx = 0;
+    R.row.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") R.hover = true; });
+    R.row.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") R.hover = false; });
+    R.row.addEventListener("pointerdown", e => { if (e.button > 0) return; id = e.pointerId; sx = lx = e.clientX; sy = e.clientY; x0 = R.x; moved = false; lt = e.timeStamp; vx = 0; R.drag = true; });
+    R.row.addEventListener("pointermove", e => {
+      if (e.pointerId !== id) return;
+      const dx = e.clientX - sx;
+      if (!moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - sy)) { moved = true; try { R.row.setPointerCapture(id); } catch (_) {} R.row.classList.add("drag"); }
+      if (!moved) return;
+      const dt = Math.max(1, e.timeStamp - lt); vx = (e.clientX - lx) / dt; lx = e.clientX; lt = e.timeStamp;
+      R.x = x0 + dx; kick();
+    });
+    const up = e => {
+      if (e.pointerId !== id) return; id = null; R.row.classList.remove("drag");
+      if (moved && !still.matches && Math.abs(vx) > 0.2) {             // glide, then hand back to the drift
+        let v = vx * 1000; const g = t0 => { let lt2 = t0; const step = t => { const d = (t - lt2) / 1000; lt2 = t; R.x += v * d; v *= Math.pow(0.04, d); if (Math.abs(v) > 20 && !R.drag) requestAnimationFrame(step); else R.drag = false; }; requestAnimationFrame(step); };
+        requestAnimationFrame(g);
+      } else R.drag = false;
+      if (e.pointerType !== "mouse") setTimeout(() => { R.hover = false; }, 1200);
+    };
+    R.row.addEventListener("pointerup", up); R.row.addEventListener("pointercancel", up);
+    R.row.addEventListener("click", e => {
+      const t = e.target.closest(".fw-tile"); if (!t) return;
+      if (moved) { e.preventDefault(); moved = false; return; }
+      if (window.kadhaOpen) window.kadhaOpen(t._card, t);
+    });
+    R.row.addEventListener("touchstart", () => { R.hover = true; }, { passive: true });
+    R.row.addEventListener("focusin", () => { R.hover = true; }); R.row.addEventListener("focusout", () => { R.hover = false; });
+  });
+  // keyboard: a focused tile scrolls into view inside its row
+  fw.addEventListener("focusin", e => { const t = e.target.closest(".fw-tile"); if (!t) return; const R = rows.find(r => r.tr.contains(t)); const rb = R.row.getBoundingClientRect(), tb = t.getBoundingClientRect(); if (tb.left < rb.left + 20 || tb.right > rb.right - 20) { R.x += (rb.left + rb.width / 2) - (tb.left + tb.width / 2); kick(); } });
+  // series index with live counts, built from the series bar (Masterpieces artists open their tab)
+  const idx = document.getElementById("fseries");
+  if (idx) {
+    const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    idx.appendChild(mk("h3", "", "The stories"));
+    const ul = mk("ul", "fs-list");
+    document.querySelectorAll(".chips.main a").forEach(a => {
+      const li = mk("li"), l = mk("a"); l.href = a.getAttribute("href");
+      const ac = a.style.getPropertyValue("--ac"); if (ac) l.style.setProperty("--ac", ac);
+      l.append(mk("span", "fs-n", (a.querySelector(".lb") || a).textContent.trim()), mk("span", "fs-c", (a.querySelector(".n") || {}).textContent || ""));
+      li.appendChild(l);
+      if (a.hasAttribute("data-group")) {
+        const sub = mk("ul", "fs-sub");
+        document.querySelectorAll(".chips.arts a:not(.set)").forEach(x => { const sl = mk("a"); sl.href = x.getAttribute("href"); sl.append(mk("span", "fs-n", (x.querySelector(".lb") || x).textContent.trim()), mk("span", "fs-c", (x.querySelector(".n") || {}).textContent || "")); const sli = mk("li"); sli.appendChild(sl); sub.appendChild(sli); });
+        li.appendChild(sub);
+      }
+      ul.appendChild(li);
+    });
+    idx.appendChild(ul);
+  }
+  // the running stitch sews across when the footer comes into view
+  const st = document.querySelector(".fstitch");
+  if (st && "IntersectionObserver" in window) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { st.classList.add("on"); o.disconnect(); } }, { threshold: 0.6 }).observe(st);
+  else if (st) st.classList.add("on");
 })();
 </script>
 </body>
