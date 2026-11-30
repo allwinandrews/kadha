@@ -550,6 +550,9 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
 @media (max-width:900px){footer .fgrid{grid-template-columns:1fr}.fcontact{order:2}}
 @media (max-width:560px){.fs-grid{grid-template-columns:1fr 1fr;gap:10px}.fs-tile{flex-direction:column;align-items:flex-start;gap:10px;padding:12px 12px 14px}.fs-n{font-size:15px}.fs-wide{display:grid;grid-template-columns:1fr;gap:10px}.fs-wide .fs-tile{flex-direction:row;align-items:center;min-width:0}}
 @media (prefers-reduced-motion:reduce){.fs-tile,.fs-fan img{transition:none}}
+/* series headings carry their Malayalam name underneath */
+.series .sml,.group .sml{display:block;margin-top:4px;font-size:clamp(15px,1.6vw,18px);font-weight:500;color:color-mix(in srgb,var(--ac,#9a958e) 55%,#9a958e);letter-spacing:.01em}
+.series.sub .sml,.series.set .sml{font-size:14px}
 </style>
 </head>
 <body>
@@ -578,27 +581,27 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
 <section id="stories"><div class="wrap">
  <h2 class="serif">The stories</h2>
  <p class="sub" data-ml="37 ഡിസൈനുകൾ, പന്ത്രണ്ട് പരമ്പരകളിൽ. എല്ലാം പുറകിൽ വലുതായി തുന്നിയത്. ഇവ പ്രിവ്യൂകളാണ്; ഓരോന്നും തുന്നിക്കഴിയുമ്പോൾ യഥാർത്ഥ ഫോട്ടോകൾ വരും.">37 designs in twelve series, all stitched big on the back. These are stitch previews; real photos replace them as each piece is made.</p>
- <div class="snav" id="snav"><nav class="chips main" aria-label="Series"><a href="#s-spirits" data-ml="രാത്രിയുടെ ആത്മാക്കൾ">Spirits of the Night</a><a href="#s-gods" data-ml="ദൈവങ്ങളും ഇതിഹാസങ്ങളും">Gods &amp; Epics</a><a href="#s-samurai" data-ml="സാമുറായി">Samurai</a><a href="#s-vikings" data-ml="വൈക്കിംഗ്">Vikings</a><a href="#s-art" data-ml="മാസ്റ്റർപീസുകൾ">Masterpieces</a><a href="#s-warriors" data-ml="പോരാളികൾ">Warriors</a><a href="#s-cinema" data-ml="വെള്ളിത്തിര">Silver Screen</a><a href="#s-wild" data-ml="കാട്">The Wild</a></nav><nav class="chips arts" aria-label="Masterpieces by artist"><span class="arts-l" aria-hidden="true">Masterpieces</span><a href="#s-vangogh" data-ml="വാൻ ഗോഗ്">Van Gogh</a><a href="#s-michelangelo" data-ml="മൈക്കലാഞ്ചലോ">Michelangelo</a><a href="#s-raphael" data-ml="റാഫേൽ">Raphael</a><a href="#s-mucha" data-ml="മുഹ">Mucha</a><a class="set" href="#s-mucha-seasons" data-ml="ഋതുക്കൾ">The Seasons</a><a class="set" href="#s-mucha-posters" data-ml="പോസ്റ്ററുകൾ">Posters</a><a href="#s-ravivarma" data-ml="രാജാ രവിവർമ്മ">Raja Ravi Varma</a></nav></div>
- <div class="series" id="s-spirits"><h3 class="serif st" data-ml="രാത്രിയുടെ ആത്മാക്കൾ">Spirits of the Night</h3></div>
+ <div class="snav" id="snav"><nav class="chips main" aria-label="Series"><a href="#s-spirits" data-ml="ഇരുളിന്റെ അധിപർ">Spirits of the Night</a><a href="#s-gods" data-ml="ദേവരും ഇതിഹാസങ്ങളും">Gods &amp; Epics</a><a href="#s-samurai" data-ml="വാളിന്റെ വഴി">Way of the Blade</a><a href="#s-vikings" data-ml="ഓഡിന്റെ പോരാളികൾ">Vikings</a><a href="#s-art" data-ml="മാസ്റ്റർപീസുകൾ">Masterpieces</a><a href="#s-warriors" data-ml="അങ്കം">Warriors</a><a href="#s-cinema" data-ml="വെള്ളിത്തിര">Cinephile</a><a href="#s-wild" data-ml="വേട്ട">Apex</a></nav><nav class="chips arts" aria-label="Masterpieces by artist"><span class="arts-l" aria-hidden="true">Masterpieces</span><a href="#s-vangogh" data-ml="വാൻ ഗോഗ്">Van Gogh</a><a href="#s-michelangelo" data-ml="മൈക്കലാഞ്ചലോ">Michelangelo</a><a href="#s-raphael" data-ml="റാഫേൽ">Raphael</a><a href="#s-mucha" data-ml="മുഹ">Mucha</a><a class="set" href="#s-mucha-seasons" data-ml="ഋതുക്കൾ">The Seasons</a><a class="set" href="#s-mucha-posters" data-ml="പോസ്റ്ററുകൾ">Posters</a><a href="#s-ravivarma" data-ml="രാജാ രവിവർമ്മ">Raja Ravi Varma</a></nav></div>
+ <div class="series" id="s-spirits"><h3 class="serif st" data-ml="ഇരുളിന്റെ അധിപർ">Spirits of the Night</h3></div>
  <div class="grid">
   <article class="card" data-d="chaathan"><img src="img/chaathan.webp?v=15" alt="Chaathan embroidery design" loading="lazy"><div><h3 class="serif">Chaathan</h3><div class="ml">ചാത്തൻ</div></div></article>
   <article class="card" data-d="odiyan"><img src="img/odiyan.webp?v=12" alt="Odiyan embroidery design: a skeleton with a buffalo skull and horns, crouched on a paddy bund under the moon" loading="lazy"><div><h3 class="serif">Odiyan</h3><div class="ml">ഒടിയൻ</div></div></article>
   <article class="card" data-d="yakshi"><img src="img/yakshi.webp" alt="Yakshi embroidery design" loading="lazy"><div><h3 class="serif">Yakshi</h3><div class="ml">യക്ഷി</div></div></article>
  </div>
- <div class="series" id="s-gods"><h3 class="serif st" data-ml="ദൈവങ്ങളും ഇതിഹാസങ്ങളും">Gods &amp; Epics</h3></div>
+ <div class="series" id="s-gods"><h3 class="serif st" data-ml="ദേവരും ഇതിഹാസങ്ങളും">Gods &amp; Epics</h3></div>
  <div class="grid">
   <article class="card" data-d="kali"><img src="img/kali.webp" alt="Bhadrakali embroidery design" loading="lazy"><div><h3 class="serif">Bhadrakali</h3><div class="ml">ഭദ്രകാളി</div></div></article>
   <article class="card" data-d="shiva"><img src="img/shiva.webp" alt="Shiva embroidery design" loading="lazy"><div><h3 class="serif">Shiva</h3><div class="ml">ശിവൻ</div></div></article>
   <article class="card" data-d="jatayu"><img src="img/jatayu.webp" alt="Jatayu embroidery design" loading="lazy"><div><h3 class="serif">Jatayu</h3><div class="ml">ജടായു</div></div></article>
  </div>
- <div class="series" id="s-samurai"><h3 class="serif st" data-ml="സാമുറായി">Samurai</h3></div>
+ <div class="series" id="s-samurai"><h3 class="serif st" data-ml="വാളിന്റെ വഴി">Way of the Blade</h3></div>
  <div class="grid">
   <article class="card" data-d="ronin"><img src="img/ronin.webp?v=5" alt="Ronin embroidery design: a lone samurai in a straw hat drawing his sword in the rain" loading="lazy"><div><h3 class="serif">Ronin</h3><div class="ml">റോണിൻ</div></div></article>
   <article class="card" data-d="samurai-warlord"><img src="img/samurai-warlord.webp?v=5" alt="Samurai Warlord embroidery design: a red demon mask under a gold crescent helmet" loading="lazy"><div><h3 class="serif">Warlord</h3><div class="ml">യുദ്ധപ്രഭു</div></div></article>
   <article class="card" data-d="red-sun"><img src="img/red-sun.webp?v=5" alt="Red Sun embroidery design: a samurai meditating before a red sun" loading="lazy"><div><h3 class="serif">Red Sun</h3><div class="ml">ചുവന്ന സൂര്യൻ</div></div></article>
   <article class="card" data-d="the-strike"><img src="img/the-strike.webp?v=5" alt="The Strike embroidery design: a samurai mid-swing through cherry petals" loading="lazy"><div><h3 class="serif">The Strike</h3><div class="ml">വെട്ട്</div></div></article>
  </div>
- <div class="series" id="s-vikings"><h3 class="serif st" data-ml="വൈക്കിംഗ്">Vikings</h3></div>
+ <div class="series" id="s-vikings"><h3 class="serif st" data-ml="ഓഡിന്റെ പോരാളികൾ">Vikings</h3></div>
  <div class="grid">
   <article class="card" data-d="viking-warlord"><img src="img/viking-warlord.webp?v=5" alt="Viking Warlord embroidery design: a scarred warrior with a wolf skull on his shoulder" loading="lazy"><div><h3 class="serif">Jarl</h3><div class="ml">ജാൾ</div></div></article>
   <article class="card" data-d="viking-berserker"><img src="img/viking-berserker.webp?v=5" alt="Berserker embroidery design: a warrior in a bear skin charging with two axes" loading="lazy"><div><h3 class="serif">Berserker</h3><div class="ml">ബെർസെർക്കർ</div></div></article>
@@ -643,17 +646,17 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
   <article class="card" data-d="rv-shakuntala"><img src="img/rv-shakuntala.webp?v=5" alt="Shakuntala embroidery design after Raja Ravi Varma: a woman in an orange sari glancing back" loading="lazy"><div><h3 class="serif">Shakuntala</h3><div class="ml">ശകുന്തള</div></div></article>
   <article class="card" data-d="rv-damayanti"><img src="img/rv-damayanti.webp?v=5" alt="Damayanti embroidery design after Raja Ravi Varma: a princess in a pink sari with a white swan" loading="lazy"><div><h3 class="serif">Damayanti</h3><div class="ml">ദമയന്തി</div></div></article>
  </div>
- <div class="series" id="s-warriors"><h3 class="serif st" data-ml="പോരാളികൾ">Warriors</h3></div>
+ <div class="series" id="s-warriors"><h3 class="serif st" data-ml="അങ്കം">Warriors</h3></div>
  <div class="grid">
   <article class="card" data-d="unniyarcha"><img src="img/unniyarcha.webp" alt="Unniyarcha embroidery design" loading="lazy"><div><h3 class="serif">Unniyarcha</h3><div class="ml">ഉണ്ണിയാർച്ച</div></div></article>
   <article class="card" data-d="chandu"><img src="img/chandu.webp" alt="Chandu embroidery design" loading="lazy"><div><h3 class="serif">Chandu</h3><div class="ml">ചന്തു</div></div></article>
  </div>
- <div class="series" id="s-cinema"><h3 class="serif st" data-ml="വെള്ളിത്തിര">Silver Screen</h3></div>
+ <div class="series" id="s-cinema"><h3 class="serif st" data-ml="വെള്ളിത്തിര">Cinephile</h3></div>
  <div class="grid">
   <article class="card" data-d="spadikam"><img src="img/spadikam.webp" alt="Spadikam embroidery design" loading="lazy"><div><h3 class="serif">Spadikam</h3><div class="ml">സ്ഫടികം</div></div></article>
   <article class="card" data-d="defiance"><img src="img/defiance.webp" alt="Karnan Napoleon Bhagat Singh embroidery design" loading="lazy"><div><h3 class="serif">Karnan Napoleon Bhagat Singh</h3><div class="ml">കർണൻ നെപ്പോളിയൻ ഭഗത് സിംഗ്</div></div></article>
  </div>
- <div class="series" id="s-wild"><h3 class="serif st" data-ml="കാട്">The Wild</h3></div>
+ <div class="series" id="s-wild"><h3 class="serif st" data-ml="വേട്ട">Apex</h3></div>
  <div class="grid">
   <article class="card" data-d="gorilla-bw"><img src="img/gorilla-bw.webp" alt="Gorilla embroidery design" loading="lazy"><div><h3 class="serif">Gorilla</h3><div class="ml">ഗൊറില്ല</div></div></article>
   <article class="card" data-d="wolf-bw"><img src="img/wolf-bw.webp" alt="Wolf embroidery design" loading="lazy"><div><h3 class="serif">Wolf</h3><div class="ml">ചെന്നായ</div></div></article>
@@ -1123,7 +1126,7 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
   const keyOf = c => c.it.src.replace(/\?.*$/, "").replace(/^.*\//, "").replace(/\.\w+$/, "");
   function load(c) {
     const k = keyOf(c);
-    if (!data.has(k)) data.set(k, fetch("stitches/" + k + ".kst?v=16").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(parse).catch(() => null));
+    if (!data.has(k)) data.set(k, fetch("stitches/" + k + ".kst?v=17").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(parse).catch(() => null));
     return data.get(k);
   }
   function parse(buf) {
@@ -2013,7 +2016,7 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
   function sew(card, instant) {
     if (cards[cur] !== card) return;
     const cv = card.querySelector("canvas");
-    (kst = kst || fetch("stitches/chaathan.kst?v=16").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(parse).catch(() => null)).then(d => {
+    (kst = kst || fetch("stitches/chaathan.kst?v=17").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(parse).catch(() => null)).then(d => {
       if (!d || cards[cur] !== card) return;
       cancelAnimationFrame(sewRaf);
       const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
@@ -2195,6 +2198,12 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
   if (st && "IntersectionObserver" in window) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { st.classList.add("on"); o.disconnect(); } }, { threshold: 0.6 }).observe(st);
   else if (st) st.classList.add("on");
 })();
+</script>
+<script>
+// series headings: the Malayalam series name (data-ml) shown under the English one
+document.querySelectorAll("#stories .series > h3.st[data-ml], #stories .series > h4.st[data-ml], #stories .group > h3.gt[data-ml]").forEach(h => {
+  const m = document.createElement("span"); m.className = "sml"; m.lang = "ml"; m.textContent = h.dataset.ml; h.after(m);
+});
 </script>
 </body>
 </html>
