@@ -444,6 +444,30 @@ dialog.view.in .v-info{opacity:1;transform:none}
 .cyl-ring>.shine::after{animation:cyl-sheen .95s cubic-bezier(.3,.6,.3,1) .05s}
 @keyframes cyl-sheen{0%{transform:translateX(-130%);opacity:1}100%{transform:translateX(130%);opacity:1}}
 @media (prefers-reduced-motion:reduce){.apanel,.atab-ind,.cyl-cap .cprog>span,.cyl-ring>.card,.cyl-ring>.cyl-face{transition:none}.cyl-ring>.shine::after{animation:none}}
+/* hero pile: back / next buttons, and a light sweep across a card that comes back to the top */
+.deck-nav{display:flex;gap:8px;flex:none}
+.deck-btn{width:44px;height:44px;border-radius:50%;border:1px solid #3a3734;background:rgba(12,11,10,.85);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-color .2s,transform .15s}
+.deck-btn:hover{border-color:var(--ink)}
+.deck-btn:active{transform:scale(.92)}
+.deck-btn:focus-visible{outline:2px solid var(--flame);outline-offset:3px}
+.dcard.shine{overflow:hidden}
+.dcard.shine::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(104deg,transparent 30%,rgba(255,244,230,.22) 46%,rgba(255,244,230,.06) 54%,transparent 68%);animation:cyl-sheen .95s cubic-bezier(.3,.6,.3,1) .2s both}
+@media (prefers-reduced-motion:reduce){.dcard.shine::after{animation:none}}
+/* viewer zoom (2026-11-30): chip with the zoom level + reset, one-time hint, pull-down-to-close fades the surroundings */
+.v-frame{touch-action:none}
+.v-frame.z{cursor:grab}
+.v-frame.z:active{cursor:grabbing}
+.v-frame img{will-change:transform}
+.v-zchip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:999px;background:rgba(10,9,8,.82);border:1px solid #3a3532;color:var(--ink);font:600 12px Inter,sans-serif;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px);animation:vz-in .25s ease}
+.v-zchip[hidden]{display:none}
+.v-zchip button{border:0;border-radius:999px;padding:6px 12px;background:var(--ink);color:#111;font:600 11px Inter,sans-serif;letter-spacing:.04em;cursor:pointer}
+.v-zchip button:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
+.v-zhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:4;padding:10px 16px;border-radius:999px;background:rgba(10,9,8,.85);border:1px solid #3a3532;color:var(--ink);font:600 13px Inter,sans-serif;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
+.v-zhint.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@keyframes vz-in{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translateX(-50%)}}
+dialog.view::backdrop{opacity:calc(1 - var(--pull,0) * .75)}
+dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-nav{opacity:calc(1 - var(--pull,0));transition:none}
+@media (prefers-reduced-motion:reduce){.v-zchip{animation:none}.v-zhint{transition:none}}
 </style>
 </head>
 <body>
@@ -606,7 +630,7 @@ dialog.view.in .v-info{opacity:1;transform:none}
    <div class="v-ml" id="v-ml" lang="ml"></div>
    <button class="btn wa v-enq" type="button" id="v-enq"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3z"/></svg>Enquire</button>
    <button class="v-res" type="button" id="v-res">Reserve a spot in the first run<small>Small numbered run. No payment yet.</small></button>
-   <p class="v-tip">Tap the design to zoom in.</p>
+   <p class="v-tip">Double-tap or pinch to zoom. Swipe for the next design.</p>
    <div class="v-nav"><button class="v-btn" type="button" id="v-prev" aria-label="Previous design">&#8249;</button><button class="v-btn" type="button" id="v-next" aria-label="Next design">&#8250;</button></div>
   </div>
  </div>
@@ -939,6 +963,14 @@ dialog.view.in .v-info{opacity:1;transform:none}
   cap.className = "sr";   // name read out for screen readers only
   const note = document.createElement("p"); note.className = "deck-note"; note.textContent = "Digital stitch previews. Real thread has more depth and shine.";
   const sb = document.getElementById("snd"); if (sb) bar.appendChild(sb);   // button first: the floating WhatsApp button sits bottom-right on phones
+  // back / next: round buttons either side of the pile's controls (swipe right or the left arrow key also goes back)
+  const nav = document.createElement("div"); nav.className = "deck-nav";
+  const bBack = document.createElement("button"), bNext = document.createElement("button");
+  bBack.type = bNext.type = "button"; bBack.className = bNext.className = "deck-btn";
+  bBack.setAttribute("aria-label", "Previous design"); bNext.setAttribute("aria-label", "Next design");
+  bBack.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  bNext.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  nav.append(bBack, bNext); bar.appendChild(nav);
   bar.appendChild(note);   // sound toggle sits right under the stitching pile
   fig.replaceChildren(deck, bar, cap);
 
@@ -949,7 +981,7 @@ dialog.view.in .v-info{opacity:1;transform:none}
   const rnd = (a, b) => a + Math.random() * (b - a);
   function pose(c) { c.x = rnd(-48, 48); c.y = rnd(-30, 30); c.r = rnd(-14, 14); }
   cards.forEach(pose);
-  function place() {
+  function place(skipSew) {
     const n = order.length;
     order.forEach((c, i) => {
       c.el.style.zIndex = n - i; c.el.classList.toggle("top", i === 0);
@@ -959,7 +991,7 @@ dialog.view.in .v-info{opacity:1;transform:none}
     });
     order.slice(0, 6).forEach(c => { const im = c.el.querySelector("img"); if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } });   // load on demand
     cap.textContent = order[0].it.name;
-    sew(order[0]);
+    if (!skipSew) sew(order[0]);
   }
 
   // live stitching: every card in the pile starts unstitched (a faint outline); the top card sews its real stitch file (stitches/NAME.kst) in about 8 s, then shows the finished preview
@@ -971,7 +1003,7 @@ dialog.view.in .v-info{opacity:1;transform:none}
     clearTimeout(adv); adv = 0; due = false;
     if (still.matches) return;
     if (!seen || hover || id !== null || document.hidden) { due = true; return; }
-    deal(1);
+    deal(-1);
   }
   function resume() { if (due && !adv) adv = setTimeout(advance, 1000); }
   // any part of the pile on screen counts: cards keep dealing and the machine sound plays
@@ -1063,6 +1095,22 @@ dialog.view.in .v-info{opacity:1;transform:none}
     });
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (!cur) sew(order[0]); });
+  let backT = 0;
+  function back() {                    // the card dealt last comes back: out from under the pile, round, onto the top
+    if (order.length < 2) return;
+    const c = order.pop(); order.unshift(c); if (window.KS) KS.swipe();
+    stop(); clearTimeout(backT);
+    const finish = () => {
+      place(true);
+      cur = c; c.el.classList.add("done");             // already seen: show the finished preview, no re-sewing
+      c.el.classList.remove("shine"); void c.el.offsetWidth; c.el.classList.add("shine"); setTimeout(() => c.el.classList.remove("shine"), 1000);
+      clearTimeout(adv); adv = 0; due = false; backT = setTimeout(() => { backT = 0; advance(); }, 8000);   // give them time to look before auto-play carries on
+    };
+    if (still.matches) { finish(); return; }
+    c.el.style.transition = "transform .26s cubic-bezier(.4,0,.6,1)";
+    c.el.style.transform = `translate(calc(-50% + 128%), -58%) rotate(22deg)`;          // slides out from under, to the right
+    setTimeout(() => { c.el.style.transition = ""; c.el.style.zIndex = 99; finish(); }, 250);   // then rides over the top and settles
+  }
   function deal(dir) {                 // top card flies off, then slides in at the back of the pile
     const c = order.shift(); order.push(c); pose(c); if (dir && window.KS) KS.swipe();
     if (!still.matches && dir) {
@@ -1075,9 +1123,11 @@ dialog.view.in .v-info{opacity:1;transform:none}
     place();
   }
   deck.addEventListener("keydown", e => {
-    if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); deal(1); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); deal(-1); }
+    if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); clearTimeout(backT); deal(-1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
   });
+  bNext.addEventListener("click", () => { clearTimeout(backT); deal(-1); resume(); });
+  bBack.addEventListener("click", () => back());
 
   // pointer: drag the top card sideways; a fling or a long drag deals it, a tap deals it too, a vertical move scrolls the page
   let sx = 0, sy = 0, dx = 0, dy = 0, id = null, t0 = 0, moved = false;
@@ -1098,9 +1148,12 @@ dialog.view.in .v-info{opacity:1;transform:none}
     if (e.pointerId !== id) return; id = null;
     const fast = Math.abs(dx) / Math.max(1, performance.now() - t0) > 0.5;
     deck.classList.remove("drag");
-    if (moved) { if (Math.abs(dx) > deck.clientWidth * 0.18 || fast) deal(Math.sign(dx)); else place(); }
-    else if (e.type === "pointerup" && Math.abs(dy) < 10) deal(1);
-    resume();
+    if (moved) {
+      if (Math.abs(dx) > deck.clientWidth * 0.18 || fast) { if (dx < 0) { clearTimeout(backT); deal(-1); } else { place(true); back(); } }
+      else place(true);
+    }
+    else if (e.type === "pointerup" && Math.abs(dy) < 10) { clearTimeout(backT); deal(-1); }
+    if (!backT) resume();
   }
   deck.addEventListener("pointerup", end); deck.addEventListener("pointercancel", end);
   place();
@@ -1494,27 +1547,138 @@ dialog.view.in .v-info{opacity:1;transform:none}
   $("v-res").addEventListener("click", () => { const c = card; close(false); window.kadhaReserve && window.kadhaReserve(c, c); });
   view.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); });
 
-  // zoom: tap the design to magnify it 2.4x where you tapped; move (or drag on touch) to look around; tap again to zoom out
-  const Z = 2.4; let px = .5, py = .5;
-  function setZoom(on) { if (on !== zoom && window.KS) (on ? KS.zoomIn() : KS.zoomOut()); zoom = on; frame.classList.toggle("z", on); place(); }
-  function place() { vImg.style.transform = zoom ? `translate(${(.5 - px) * (Z - 1) * 100 / Z}%, ${(.5 - py) * (Z - 1) * 100 / Z}%) scale(${Z})` : ""; }
-  function at(e) { const b = frame.getBoundingClientRect(); px = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)); py = Math.min(1, Math.max(0, (e.clientY - b.top) / b.height)); }
-  let down = null, moved = false, sx = 0, sy = 0;
-  frame.addEventListener("pointerdown", e => { down = e.pointerId; moved = false; sx = e.clientX; sy = e.clientY; if (zoom) try { frame.setPointerCapture(e.pointerId); } catch (_) {} });
+  // zoom (2026-11-30): double-tap / double-click zooms in to 2.5x where you tapped and back out; pinch (touch) or
+  // Ctrl+wheel / trackpad pinch / plain wheel (mouse) zooms 1-4x around the fingers or cursor; while zoomed, drag to look
+  // around (a flick glides on, edges give a little and ease back); + / - / 0 and the arrow keys work too. Not zoomed:
+  // swipe sideways for the next design, pull down to close. A chip shows the zoom level with a reset button.
+  const ZMAX = 4, ZD = 2.5;
+  let zs = 1, tx = 0, ty = 0, zr = 0;                               // scale and offset (px, from the frame centre)
+  const fw = () => frame.clientWidth, fh = () => frame.clientHeight;
+  const lim = (s) => ({ x: (s - 1) * fw() / 2, y: (s - 1) * fh() / 2 });
+  const clampT = (s) => { const L = lim(s); tx = Math.max(-L.x, Math.min(L.x, tx)); ty = Math.max(-L.y, Math.min(L.y, ty)); };
+  function apply(smooth) {
+    vImg.style.transition = smooth && !still.matches ? "transform .3s cubic-bezier(.2,.8,.2,1)" : "none";
+    vImg.style.transform = zs > 1.001 ? `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${zs.toFixed(4)})` : "";
+    const z = zs > 1.02; frame.classList.toggle("z", z); chip.hidden = !z; if (z) chipN.textContent = (Math.round(zs * 10) / 10) + "×";
+    if (z !== zoom) { zoom = z; if (window.KS) (z ? KS.zoomIn() : KS.zoomOut()); }
+  }
+  function zoomAt(s, px, py, smooth) {                              // px, py: point (from the frame centre) that stays put
+    s = Math.max(1, Math.min(ZMAX, s));
+    tx = px - (px - tx) * (s / zs); ty = py - (py - ty) * (s / zs); zs = s;
+    if (zs <= 1.001) { zs = 1; tx = ty = 0; } else clampT(zs);
+    apply(smooth);
+  }
+  function setZoom(on) { cancelAnimationFrame(zr); if (on) zoomAt(ZD, 0, 0, true); else { zs = 1; tx = ty = 0; apply(false); } }
+  const rel = (x, y) => { const r = frame.getBoundingClientRect(); return [x - r.left - r.width / 2, y - r.top - r.height / 2]; };
+  // zoom chip + reset, and the one-time hint
+  const chip = document.createElement("div"); chip.className = "v-zchip"; chip.hidden = true;
+  const chipN = document.createElement("span"); const chipB = document.createElement("button"); chipB.type = "button"; chipB.textContent = "Reset";
+  chipB.setAttribute("aria-label", "Reset zoom"); chip.append(chipN, chipB); pic.appendChild(chip);
+  chipB.addEventListener("click", e => { e.stopPropagation(); zoomAt(1, 0, 0, true); });
+  const hint = document.createElement("div"); hint.className = "v-zhint"; hint.textContent = matchMedia("(hover: hover)").matches ? "Double-click or scroll to zoom" : "Double-tap or pinch to zoom"; pic.appendChild(hint);
+  let hinted = false; try { hinted = localStorage.getItem("kadhaZoomHint") === "1"; } catch (_) {}
+  view.addEventListener("transitionend", () => {}, { once: true });
+  const showHint = () => { if (hinted) return; hinted = true; try { localStorage.setItem("kadhaZoomHint", "1"); } catch (_) {} hint.classList.add("on"); setTimeout(() => hint.classList.remove("on"), 2600); };
+  new MutationObserver(() => { if (view.open) setTimeout(showHint, 700); }).observe(view, { attributes: true, attributeFilter: ["open"] });
+  // glide after a flick, then ease back inside the edges
+  function glide(vx, vy) {
+    cancelAnimationFrame(zr); let last = performance.now();
+    const step = t => {
+      const dt = Math.min(40, t - last); last = t;
+      tx += vx * dt; ty += vy * dt; vx *= Math.pow(0.92, dt / 16); vy *= Math.pow(0.92, dt / 16);
+      const L = lim(zs), ox = Math.abs(tx) > L.x, oy = Math.abs(ty) > L.y;
+      if (ox) { vx *= 0.5; tx += (Math.sign(tx) * L.x - tx) * 0.25; } if (oy) { vy *= 0.5; ty += (Math.sign(ty) * L.y - ty) * 0.25; }
+      apply(false);
+      if (Math.hypot(vx, vy) > 0.02 || ox || oy) zr = requestAnimationFrame(step); else { clampT(zs); apply(false); }
+    };
+    if (still.matches) { clampT(zs); apply(false); return; }
+    zr = requestAnimationFrame(step);
+  }
+  // pointers: tap / double-tap, pan, pinch, swipe (next design), pull down (close)
+  const pts = new Map(); let mode = "", sx = 0, sy = 0, lx = 0, ly = 0, t0 = 0, tx0 = 0, ty0 = 0, d0 = 0, s0 = 1, m0 = [0, 0], vel = [0, 0, 0], lastTap = { t: 0, x: 0, y: 0 }, pulled = 0;
+  frame.style.touchAction = "none";
+  frame.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]); try { frame.setPointerCapture(e.pointerId); } catch (_) {}
+    cancelAnimationFrame(zr);
+    if (pts.size === 2) {
+      const [p1, p2] = [...pts.values()]; d0 = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]); s0 = zs; m0 = rel((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2); tx0 = tx; ty0 = ty; mode = "pinch";
+      return;
+    }
+    mode = "press"; sx = lx = e.clientX; sy = ly = e.clientY; t0 = e.timeStamp; tx0 = tx; ty0 = ty; vel = [0, 0, e.timeStamp];
+  });
   frame.addEventListener("pointermove", e => {
-    if (zoom && (e.pointerType === "mouse" || e.pointerId === down)) {
-      if (e.pointerType === "mouse") { at(e); place(); }
-      else { const b = frame.getBoundingClientRect(); px = Math.min(1, Math.max(0, px - (e.clientX - sx) / b.width / (Z - 1) * 1.2)); py = Math.min(1, Math.max(0, py - (e.clientY - sy) / b.height / (Z - 1) * 1.2)); sx = e.clientX; sy = e.clientY; moved = true; place(); }
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (mode === "pinch" && pts.size >= 2) {
+      const [p1, p2] = [...pts.values()], d = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]), m = rel((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2);
+      let s = s0 * d / Math.max(1, d0); s = s < 1 ? 1 - (1 - s) * 0.35 : s > ZMAX ? ZMAX + (s - ZMAX) * 0.3 : s;     // give a little past the limits
+      tx = m[0] - (m0[0] - tx0) * (s / s0); ty = m[1] - (m0[1] - ty0) * (s / s0); zs = s; apply(false); return;
+    }
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (mode === "press" && Math.hypot(dx, dy) > 8) mode = zs > 1.02 ? "pan" : (Math.abs(dy) > Math.abs(dx) && dy > 0 ? "pull" : (Math.abs(dx) > Math.abs(dy) ? "swipe" : "none"));
+    if (mode === "pan") {
+      const L = lim(zs); let nx = tx0 + dx, ny = ty0 + dy;
+      if (Math.abs(nx) > L.x) nx = Math.sign(nx) * (L.x + (Math.abs(nx) - L.x) * 0.35);       // edges give a little
+      if (Math.abs(ny) > L.y) ny = Math.sign(ny) * (L.y + (Math.abs(ny) - L.y) * 0.35);
+      const dt = Math.max(1, e.timeStamp - vel[2]); vel = [(e.clientX - lx) / dt, (e.clientY - ly) / dt, e.timeStamp]; lx = e.clientX; ly = e.clientY;
+      tx = nx; ty = ny; apply(false);
+    } else if (mode === "pull") {
+      pulled = Math.max(0, dy);
+      frame.style.transition = "none"; frame.style.transform = `translateY(${pulled}px) scale(${1 - Math.min(0.12, pulled / 2200)})`;
+      view.classList.add("pulling"); view.style.setProperty("--pull", Math.min(1, pulled / 260));
+    } else if (mode === "swipe") {
+      frame.style.transition = "none"; frame.style.transform = `translateX(${dx * 0.35}px)`;
     }
   });
-  frame.addEventListener("pointerup", e => {
-    if (e.pointerId !== down) return; down = null;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (!zoom && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) return go(dx < 0 ? 1 : -1);   // swipe to the next design
-    if (moved) return;
-    if (!zoom) { at(e); setZoom(true); } else setZoom(false);
-  });
-  frame.addEventListener("pointercancel", () => { down = null; });
+  function up(e) {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (mode === "pinch") {
+      if (zs > ZMAX || zs < 1) zoomAt(Math.min(ZMAX, Math.max(1, zs)), 0, 0, true);      // ease back inside the zoom range
+      if (pts.size === 1 && zs > 1.02) { const [p] = [...pts.values()]; mode = "pan"; sx = lx = p[0]; sy = ly = p[1]; tx0 = tx; ty0 = ty; vel = [0, 0, e.timeStamp]; return; }
+      mode = ""; if (zs < 1.1) zoomAt(1, 0, 0, true); else { zoomAt(Math.min(ZMAX, zs), 0, 0, false); clampT(zs); apply(true); } return;
+    }
+    if (pts.size) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy, m = mode; mode = "";
+    if (m === "pan") { if (e.timeStamp - vel[2] < 80 && !still.matches) glide(vel[0], vel[1]); else { clampT(zs); apply(true); } return; }
+    if (m === "pull") {
+      view.style.removeProperty("--pull"); view.classList.remove("pulling");
+      if (pulled > 110) { pulled = 0; frame.style.transition = ""; close(); return; }
+      pulled = 0; frame.style.transition = "transform .3s cubic-bezier(.2,.8,.2,1)"; frame.style.transform = ""; return;
+    }
+    if (m === "swipe") {
+      frame.style.transition = "transform .25s ease"; frame.style.transform = "";
+      if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); return;
+    }
+    if (m !== "press" || e.type !== "pointerup") return;
+    // a tap: two within 300 ms and 30 px = double-tap
+    const now = e.timeStamp;
+    if (now - lastTap.t < 300 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+      lastTap.t = 0; const [px, py] = rel(e.clientX, e.clientY);
+      if (zs > 1.02) zoomAt(1, 0, 0, true); else zoomAt(ZD, px, py, true);
+    } else lastTap = { t: now, x: e.clientX, y: e.clientY };
+  }
+  frame.addEventListener("pointerup", up); frame.addEventListener("pointercancel", up);
+  frame.addEventListener("dblclick", e => e.preventDefault());
+  // wheel: trackpad pinch (ctrl) or mouse wheel zooms around the cursor
+  frame.addEventListener("wheel", e => {
+    e.preventDefault(); cancelAnimationFrame(zr);
+    const [px, py] = rel(e.clientX, e.clientY), k = e.ctrlKey ? 0.012 : 0.0022;
+    zoomAt(zs * Math.exp(-e.deltaY * k), px, py, false);
+  }, { passive: false });
+  // keys while the viewer is open
+  view.addEventListener("keydown", e => {
+    if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomAt(zs * 1.5, 0, 0, true); }
+    else if (e.key === "-" || e.key === "_") { e.preventDefault(); zoomAt(zs / 1.5, 0, 0, true); }
+    else if (e.key === "0") { e.preventDefault(); zoomAt(1, 0, 0, true); }
+    else if (zs > 1.02 && e.key.startsWith("Arrow")) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const d = 90; if (e.key === "ArrowLeft") tx += d; if (e.key === "ArrowRight") tx -= d; if (e.key === "ArrowUp") ty += d; if (e.key === "ArrowDown") ty -= d;
+      clampT(zs); apply(true);
+    }
+  }, true);
+  addEventListener("resize", () => { if (view.open && zs > 1) { clampT(zs); apply(false); } });
 })();
 </script>
 <script>
