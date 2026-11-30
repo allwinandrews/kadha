@@ -383,6 +383,31 @@ dialog.view.in .v-info{opacity:1;transform:none}
 .make.mk-still .mk,.make.mk-still .mk-v,.make.mk-still .v-design .col,.mk-thread.mk-still .mk-fill{transition:none!important}
 ::view-transition-group(mk0),::view-transition-group(mk1),::view-transition-group(mk2),::view-transition-group(mk3),::view-transition-group(mkbar){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
 ::view-transition-old(mk0),::view-transition-old(mk1),::view-transition-old(mk2),::view-transition-old(mk3),::view-transition-new(mk0),::view-transition-new(mk1),::view-transition-new(mk2),::view-transition-new(mk3){height:100%;object-fit:cover;object-position:50% 100%}
+/* Series drums (2026-11-30): each series turns like a cylinder. The ring is a 3D group; faces sit round it at equal angles
+   and fade darker as they turn away; anything past the side is hidden. Sizes come from the space available (script). */
+.grid.cyl{display:block;position:relative;--cw:220px;--persp:1100px}
+.cyl-stage{position:relative;height:calc(var(--cw) * 1.5 + 64px);perspective:var(--persp);perspective-origin:50% 42%;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;
+ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+.cyl-stage.drag{cursor:grabbing}
+.cyl-stage:focus-visible{outline:1px dashed var(--mute);outline-offset:-2px}
+.cyl-stage::after{content:"";position:absolute;left:50%;bottom:10px;width:calc(var(--cw) * 1.9);height:26px;margin-left:calc(var(--cw) * -.95);background:radial-gradient(ellipse at center,rgba(0,0,0,.85),transparent 70%);pointer-events:none;z-index:-1}
+.cyl-ring{position:absolute;left:50%;top:26px;width:var(--cw);height:calc(var(--cw) * 1.5);margin-left:calc(var(--cw) / -2);transform-style:preserve-3d;will-change:transform}
+.cyl-ring>.card,.cyl-ring>.cyl-face{position:absolute;inset:0;margin:0;padding:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid #222;background:#111;border-radius:6px;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.6);cursor:inherit}
+.cyl-ring img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:auto;pointer-events:none;-webkit-user-drag:none;border:0}
+.cyl .card>div{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
+.cyl .opened{visibility:hidden!important}
+.cyl-one .cyl-stage{cursor:pointer}
+.cyl-one .cyl-ring>.card{transform:rotate(-2deg)}
+.cyl-ui{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:2px}
+.cyl-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #3a3532;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.cyl-btn:hover{border-color:var(--ink)}
+.cyl-btn:active{transform:scale(.92)}
+.cyl-btn:focus-visible{outline:2px solid var(--flame);outline-offset:3px}
+.cyl-cap{margin:0;min-width:0;flex:0 1 26ch;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
+.cyl-cap b{font-size:22px;font-weight:600;line-height:1.15;color:var(--ink)}
+.cyl-cap .cm{font-size:13px;color:var(--mute)}
+.cyl-cap .ck{font:600 10px Inter,sans-serif;letter-spacing:.16em;color:#6f6a64;margin-top:3px}
+@media (max-width:520px){.cyl-cap b{font-size:20px}.cyl-ui{gap:12px}}
 </style>
 </head>
 <body>
@@ -1051,44 +1076,180 @@ dialog.view.in .v-info{opacity:1;transform:none}
   const $ = id => document.getElementById(id);
   const vImg = $("v-img"), frame = $("v-frame"), still = matchMedia("(prefers-reduced-motion: reduce)");
   const grids = [...document.querySelectorAll("#stories .grid")];
+  // Each series is a drum: its designs sit round a turning cylinder. Drag or swipe sideways (or use the arrows, the
+  // keyboard, a trackpad swipe) to spin it; it settles on the nearest design. Tap the design facing you to open it,
+  // tap one at the side to bring it round. Short series are repeated round the drum so it always reads as a full reel
+  // (the repeats are decorative copies; only the real cards count anywhere else on the page).
+  let list = [], idx = 0, card = null, zoom = false, ar = 0.678, busy = false;
+  const guard = (an, ms) => Promise.race([an.finished.catch(() => {}), new Promise(res => setTimeout(res, ms + 250))]).then(() => { try { an.finish(); } catch (_) {} });
+  const cyls = [];
+  function mod(a, n) { return ((a % n) + n) % n; }
+  const sr = t => { const p = document.createElement("p"); p.className = "cyl-cap"; p.setAttribute("aria-live", "polite"); return p; };
   grids.forEach((g, gi) => {
     const cs = [...g.querySelectorAll(".card")], n = cs.length;
-    g.classList.add("fan");
+    const name = (() => { const el = g.previousElementSibling; return el && el.classList.contains("series") ? (el.dataset.name || el.querySelector(".st").textContent.trim()) : "Designs"; })();
+    g.classList.add("cyl"); if (n === 1) g.classList.add("cyl-one");
+    const stage = document.createElement("div"); stage.className = "cyl-stage";
+    const ring = document.createElement("div"); ring.className = "cyl-ring";
+    stage.appendChild(ring);
+    const S = n === 1 ? 1 : n * Math.ceil(8 / n);                     // slots round the drum (the pattern repeats evenly)
+    const faces = [];
+    for (let k = 0; k < S; k++) {
+      let f;
+      if (k < n) { f = cs[k]; }
+      else {
+        f = document.createElement("div"); f.className = "cyl-face"; f.setAttribute("aria-hidden", "true");
+        const im = document.createElement("img"); const src = cs[k % n].querySelector("img");
+        im.src = src.getAttribute("src"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.draggable = false; f.appendChild(im);
+      }
+      f._slot = k; f._i = k % n; faces.push(f); ring.appendChild(f);
+    }
     cs.forEach((c, i) => {
-      const o = i - (n - 1) / 2, r = n === 1 ? -3 : o * 7 + (i % 2 ? 1.5 : -1.5);
-      c.style.setProperty("--o", o); c.style.setProperty("--r", r + "deg"); c.style.setProperty("--y", Math.abs(o) * 6 + "%");
-      c.style.zIndex = 5 - Math.abs(Math.round(o)); c._o = o;
-      c.tabIndex = 0; c.setAttribute("role", "button");
-      c.setAttribute("aria-label", "Open " + c.querySelector("h3").textContent.trim());
-      c.addEventListener("click", () => pick(cs, i));
-      c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(cs, i); } });
+      c.tabIndex = -1; c.setAttribute("role", "button"); c.setAttribute("aria-label", "Open " + c.querySelector("h3").textContent.trim());
+      const im = c.querySelector("img"); if (im) im.draggable = false;
     });
-    g._top = 5;
-    if (gi === 0) { const h = document.createElement("p"); h.className = "fan-hint"; h.textContent = "Tap a card for a closer look."; g.after(h); }
+    stage.tabIndex = 0; stage.setAttribute("role", "group"); stage.setAttribute("aria-roledescription", "carousel");
+    stage.setAttribute("aria-label", name + ": " + n + (n === 1 ? " design. Press Enter to open it." : " designs. Use the left and right arrow keys to turn, Enter to open."));
+    g.prepend(stage);
+    const ui = document.createElement("div"); ui.className = "cyl-ui";
+    const prev = document.createElement("button"), next = document.createElement("button"), cap = sr();
+    prev.type = next.type = "button"; prev.className = next.className = "cyl-btn";
+    prev.setAttribute("aria-label", "Previous design"); next.setAttribute("aria-label", "Next design");
+    prev.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    next.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (n > 1) ui.append(prev, cap, next); else ui.append(cap);
+    stage.after(ui);
+    if (gi === 0 && n > 1) { const h = document.createElement("p"); h.className = "fan-hint"; h.textContent = "Swipe to turn. Tap the front design to open it."; ui.after(h); }
+    const C = { g, stage, ring, faces, cs, n, S, step: 360 / S, th: 0, target: 0, vel: 0, R: 0, cw: 0, live: false, cap, front: -1, dragging: false };
+    g._cyl = C; cs.forEach(c => c._cyl = C); cyls.push(C);
+    prev.addEventListener("click", () => turn(C, -1)); next.addEventListener("click", () => turn(C, 1));
+    stage.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") { e.preventDefault(); turn(C, 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); turn(C, -1); }
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(C.cs, frontIdx(C)); }
+    });
+    drag(C);
+    layout(C); render(C);
   });
 
-  let list = [], idx = 0, card = null, zoom = false, ar = 0.678, busy = false;
-  const zOf = c => +c.style.zIndex || 0;
-  const raise = c => { const g = c.closest(".grid"); if (zOf(c) < g._top) c.style.zIndex = ++g._top; };
-  // an animation's end, or its planned length plus a margin if the browser pauses it (background tab), whichever comes first
-  const guard = (an, ms) => Promise.race([an.finished.catch(() => {}), new Promise(res => setTimeout(res, ms + 250))]).then(() => { try { an.finish(); } catch (_) {} });
-  function toFront(c) {                                                          // pull a covered card out of the hand and lay it on top
-    const g = c.closest(".grid");
-    if (zOf(c) >= g._top) return Promise.resolve();
-    if (still.matches || !c.animate) { raise(c); return Promise.resolve(); }
-    const cs = getComputedStyle(c), y = cs.getPropertyValue("--y").trim() || "0%", r = parseFloat(cs.getPropertyValue("--r")) || 0;
-    const out = (Math.sign(c._o) || 1) * 14, base = `translate(0px, ${y}) rotate(${r}deg)`;
-    const a = c.animate([
-      { transform: base },
-      { transform: `translate(${out}%, calc(${y} - 30%)) rotate(${r * 0.5}deg) scale(1.06)`, offset: .45 },
-      { transform: base }
-    ], { duration: 560, easing: "cubic-bezier(.45,0,.25,1)" });
-    setTimeout(() => raise(c), 250);                                              // swap layers at the top of the lift, clear of the others
-    return guard(a, 560).then(() => new Promise(res => setTimeout(res, 60)));
+  // geometry: card width from the space available, radius so neighbouring cards just clear each other
+  function layout(C) {
+    const w = C.stage.clientWidth || C.g.clientWidth || 360;
+    const cw = Math.round(Math.max(132, Math.min(240, w * (w < 640 ? 0.46 : w < 900 ? 0.34 : 0.27))));
+    C.cw = cw;
+    C.R = C.S < 3 ? 0 : (cw / 2 + cw * 0.09) / Math.tan(Math.PI / C.S);
+    C.g.style.setProperty("--cw", cw + "px");
+    C.g.style.setProperty("--persp", Math.round(Math.max(700, C.R * 4.2)) + "px");
+    C.faces.forEach(f => f.style.transform = C.S === 1 ? "none" : `rotateY(${f._slot * C.step}deg) translateZ(${C.R.toFixed(1)}px)`);
+  }
+  function frontSlot(C, th = C.th) { return mod(Math.round(-th / C.step), C.S); }
+  function frontIdx(C) { return frontSlot(C, C.target) % C.n; }
+  function render(C) {
+    if (C.S === 1) { setCap(C, 0); return; }
+    C.ring.style.transform = `translateZ(${(-C.R).toFixed(1)}px) rotateY(${C.th.toFixed(3)}deg)`;
+    for (const f of C.faces) {
+      const a = mod(f._slot * C.step + C.th + 180, 360) - 180, c = Math.cos(a * Math.PI / 180);   // 0 = facing you
+      const vis = Math.abs(a) < 96;
+      f.style.visibility = vis ? "" : "hidden";
+      if (vis) f.style.filter = `brightness(${(0.3 + 0.7 * Math.max(0, c) ** 1.6).toFixed(3)})`;
+    }
+    setCap(C, frontSlot(C, C.target) % C.n);
+  }
+  function setCap(C, i) {
+    if (C.front === i) return; C.front = i;
+    const c = C.cs[i], ml = (c.querySelector(".ml") || {}).textContent || "";
+    C.cap.innerHTML = ""; const b = document.createElement("b"); b.className = "serif"; b.textContent = c.querySelector("h3").textContent.trim();
+    const m = document.createElement("span"); m.className = "cm"; m.textContent = ml;
+    C.cap.append(b, m);
+    if (C.n > 1) { const k = document.createElement("span"); k.className = "ck"; k.textContent = (i + 1) + " / " + C.n; C.cap.append(k); }
+  }
+  // motion: one shared frame loop eases every moving drum towards its target (critically damped, no overshoot)
+  let raf = 0, last = 0;
+  function loop(t) {
+    const dt = Math.min(64, last ? t - last : 16); last = t; let any = false;
+    for (const C of cyls) {
+      if (!C.live) continue;
+      if (!C.dragging) {
+        const d = C.target - C.th;
+        if (Math.abs(d) < 0.02 || still.matches) { C.th = C.target; C.live = false; }
+        else C.th += d * (1 - Math.exp(-dt / 125));
+      }
+      render(C); if (C.live) any = true;
+    }
+    raf = any ? requestAnimationFrame(loop) : 0; if (!any) last = 0;
+  }
+  function wake(C) { C.live = true; if (!raf) raf = requestAnimationFrame(loop); }
+  function goSlot(C, slot) { C.target = -slot * C.step; wake(C); }
+  function turn(C, d) { if (C.S < 2) return; if (window.KS) KS.swipe(); C.target = Math.round(C.target / C.step) * C.step - d * C.step; wake(C); }
+  function spinTo(c) {                                                       // bring this design round to the front (shortest way)
+    const C = c._cyl; if (!C || C.S < 2) return;
+    const i = C.cs.indexOf(c), cur = Math.round(-C.target / C.step);
+    let best = cur, bd = 1e9;
+    for (let k = cur - C.S; k <= cur + C.S; k++) if (mod(k, C.S) % C.n === i && Math.abs(k - cur) < bd) { bd = Math.abs(k - cur); best = k; }
+    C.target = -best * C.step; wake(C);
+  }
+  // the face showing this design at the front (where the viewer flies from and back to)
+  function faceOf(c) { const C = c._cyl; if (!C || C.S < 2) return c; const fs = frontSlot(C, C.target); return C.faces[fs]._i === C.cs.indexOf(c) ? C.faces[fs] : c; }
+  // drag / swipe: the drum surface follows the finger; a flick carries on and settles on the nearest design.
+  // Vertical moves are left to the page so scrolling past a drum never gets stuck.
+  function drag(C) {
+    const st = C.stage; let id = null, x0 = 0, y0 = 0, th0 = 0, axis = 0, hist = [], moved = false;
+    st.addEventListener("pointerdown", e => {
+      if (C.S < 2 || (e.pointerType === "mouse" && e.button !== 0)) return;
+      id = e.pointerId; x0 = e.clientX; y0 = e.clientY; th0 = C.th; axis = 0; moved = false; hist = [[e.timeStamp, e.clientX]];
+    });
+    st.addEventListener("pointermove", e => {
+      if (e.pointerId !== id) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (!axis) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; axis = Math.abs(dx) > Math.abs(dy) ? 1 : 2; if (axis === 1) { try { st.setPointerCapture(id); } catch (_) {} C.dragging = true; st.classList.add("drag"); wake(C); } }
+      if (axis !== 1) return;
+      moved = true; e.preventDefault();
+      const degPerPx = 180 / (Math.PI * Math.max(C.R, C.cw));
+      C.th = th0 + dx * degPerPx; C.target = C.th;
+      hist.push([e.timeStamp, e.clientX]); if (hist.length > 6) hist.shift();
+      wake(C);
+    });
+    const end = e => {
+      if (e.pointerId !== id) return; id = null;
+      if (axis === 1) {
+        const a = hist[0], b = hist[hist.length - 1], dtm = Math.max(16, b[0] - a[0]);
+        const v = (b[1] - a[1]) / dtm * 180 / (Math.PI * Math.max(C.R, C.cw));        // deg per ms
+        const flick = Math.max(-C.step * 3, Math.min(C.step * 3, v * 260));
+        let tgt = Math.round((C.th + flick) / C.step) * C.step;
+        if (tgt === Math.round(th0 / C.step) * C.step && Math.abs(C.th - th0) > C.step * 0.18) tgt += (C.th > th0 ? 1 : -1) * C.step;  // a short swipe still turns one design
+        C.target = tgt; C.dragging = false; st.classList.remove("drag"); if (window.KS && tgt !== Math.round(th0 / C.step) * C.step) KS.swipe(); wake(C);
+      }
+      axis = 0;
+    };
+    st.addEventListener("pointerup", end); st.addEventListener("pointercancel", e => { if (e.pointerId === id) { C.dragging = false; st.classList.remove("drag"); C.target = Math.round(C.th / C.step) * C.step; wake(C); id = null; axis = 0; } });
+    // a tap (no drag): the front design opens; a side design turns to the front
+    st.addEventListener("click", e => {
+      if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); return; }
+      const f = e.target.closest(".card,.cyl-face"); if (!f || !C.faces.includes(f)) return;
+      if (C.S < 2 || f._slot === frontSlot(C, C.target)) pick(C.cs, f._i);
+      else goSlot(C, Math.round(-C.target / C.step) + ((mod(f._slot - frontSlot(C, C.target) + C.S / 2, C.S)) - C.S / 2));
+    }, true);
+    // trackpad / shift-wheel sideways swipes turn the drum one design at a time
+    let acc = 0, accT = 0;
+    st.addEventListener("wheel", e => {
+      if (C.S < 2 || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); if (e.timeStamp - accT > 300) acc = 0; accT = e.timeStamp; acc += e.deltaX;
+      if (Math.abs(acc) > 60) { turn(C, acc > 0 ? 1 : -1); acc = 0; accT = e.timeStamp + 250; }
+    }, { passive: false });
+  }
+  // resizing (window, rotation, layout switch): recompute the drum at once, keep the same design in front, no easing
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(es => { for (const e of es) { const C = e.target._cylRef; if (C) { const w = Math.round(e.contentRect.width); if (w !== C.lastW) { C.lastW = w; layout(C); C.th = C.target; render(C); } } } });
+    cyls.forEach(C => { C.stage._cylRef = C; ro.observe(C.stage); });
+  } else addEventListener("resize", () => cyls.forEach(C => { layout(C); render(C); }));
+  // first drum on screen gives a small turn and back, so people see it moves
+  if ("IntersectionObserver" in window && !still.matches) {
+    const first = cyls.find(C => C.S > 1);
+    if (first) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(() => { if (first.dragging || first.target !== 0) return; first.target = -first.step * 0.35; wake(first); setTimeout(() => { if (!first.dragging) { first.target = 0; wake(first); } }, 520); }, 400); } }, { threshold: 0.6 }); io.observe(first.stage); }
   }
   function pick(cs, i) {
-    if (busy || view.open) return; busy = true;
-    toFront(cs[i]).then(() => { busy = false; open(cs, i); });
+    if (busy || view.open) return;
+    open(cs, i);
   }
   const pic = view.querySelector(".v-pic");
   function size() {                                                             // fit the design inside its area, never cropped
@@ -1129,31 +1290,31 @@ dialog.view.in .v-info{opacity:1;transform:none}
   }
   function open(cs, i) {
     list = cs; idx = i; card = cs[i]; fill(card);
-    const cb = cardBox(card);
+    const cb = cardBox(faceOf(card));
     view.classList.remove("in", "out"); view.showModal(); size(); if (window.KS) KS.zoomIn();
-    card.classList.add("opened"); frame.style.visibility = "hidden";
+    faceOf(card).classList.add("opened"); frame.style.visibility = "hidden";
     const to = frame.getBoundingClientRect();                                      // reading the layout here makes the dialog's start state stick
     fly(cb, to, false).then(f => { frame.style.visibility = ""; if (f) f.remove(); });
     view.classList.add("in");
   }
   function go(d) {
     if (list.length < 2) return;
-    card.classList.remove("opened");
-    if (window.KS) KS.swipe(); idx = (idx + d + list.length) % list.length; card = list[idx]; card.classList.add("opened"); raise(card); fill(card);
+    document.querySelectorAll(".cyl .opened").forEach(x => x.classList.remove("opened"));
+    if (window.KS) KS.swipe(); idx = (idx + d + list.length) % list.length; card = list[idx]; spinTo(card); faceOf(card).classList.add("opened"); fill(card);
     if (!still.matches) frame.animate([{ opacity: 0, transform: `translateX(${d * 40}px)` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "ease-out" });
   }
   let closing = false;
   function close(toCard = true) {
     if (closing || !view.open) return; closing = true; if (window.KS) KS.zoomOut();
-    const c = card, from = frame.getBoundingClientRect();
+    const c = card, cf = faceOf(card), from = frame.getBoundingClientRect();
     setZoom(false); view.classList.remove("in");
-    const done = () => { c.classList.remove("opened"); view.classList.remove("out"); closing = false; };
+    const done = () => { document.querySelectorAll(".cyl .opened").forEach(x => x.classList.remove("opened")); view.classList.remove("out"); closing = false; };
     if (!toCard || still.matches) { view.close(); done(); return; }
     view.classList.add("out"); frame.style.visibility = "hidden";                 // the backdrop fades while the card flies home
-    fly(cardBox(c), from, true).then(f => { c.classList.remove("opened"); if (f) f.remove(); view.close(); frame.style.visibility = ""; done(); });
+    fly(cardBox(cf), from, true).then(f => { if (f) f.remove(); view.close(); frame.style.visibility = ""; done(); });
   }
   view.addEventListener("cancel", e => { e.preventDefault(); close(); });
-  view.addEventListener("close", () => { if (card) { const c = card; c.classList.remove("opened"); setTimeout(() => { if (!document.getElementById("dlg").open) c.focus(); }, 0); } });
+  view.addEventListener("close", () => { if (card) { const c = card; document.querySelectorAll(".cyl .opened").forEach(x => x.classList.remove("opened")); setTimeout(() => { if (!document.getElementById("dlg").open) (c._cyl ? c._cyl.stage : c).focus({ preventScroll: true }); }, 0); } });
   view.addEventListener("click", e => { if (e.target === view || e.target.classList.contains("v-stage") || e.target.classList.contains("v-pic")) close(); });
   $("v-x").addEventListener("click", () => close());
   $("v-prev").addEventListener("click", () => go(-1));
