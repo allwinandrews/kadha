@@ -318,7 +318,7 @@ dialog.view.in .v-info{opacity:1;transform:none}
 }
 /* How a Kadha is made (2026-11-30): four swatch cards on one running thread. Desktop: the open card widens like an
    accordion and plays its step; phones and tablets: a swipeable deck, the thread underneath is the progress bar. */
-.make{display:flex;gap:14px;height:480px;margin-top:8px}
+.make{display:flex;gap:14px;height:470px;margin-top:8px}
 .mk{position:relative;flex:1 1 0;min-width:0;container-type:inline-size;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;isolation:isolate;transition:flex-grow .65s cubic-bezier(.2,.7,.2,1),border-color .3s,transform .3s}
 .mk.on{flex-grow:2.7;border-color:#4a4542;cursor:default}
 .mk:not(.on):hover{border-color:#433e3b;transform:translateY(-3px)}
@@ -366,14 +366,23 @@ dialog.view.in .v-info{opacity:1;transform:none}
 @keyframes mk-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes mk-deal{from{opacity:0;translate:0 60px;scale:.9}to{opacity:1;translate:0 0;scale:1}}
 @media (prefers-reduced-motion:reduce){.mk,.mk-v,.mk-fill{transition:none}.mk.on .v-design .col{transition:none}}
+/* deck layout: .mk-deck is set by the script (so the switch can morph); the media query copy is the no-script fallback */
+.make.mk-deck{height:auto;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:12px;padding-bottom:2px;scrollbar-width:none;overscroll-behavior-x:contain}
+.make.mk-deck::-webkit-scrollbar{display:none}
+.make.mk-deck .mk{flex:0 0 84%;height:min(470px,122vw);scroll-snap-align:center;cursor:default}
+.make.mk-deck .mk:not(.on):hover{transform:none}
+.make.mk-deck .mk-v{opacity:.45;filter:grayscale(.7)}
+.make.mk-deck .mk.on .mk-v{opacity:1;filter:none}
+.make.mk-deck .mk h3{font-size:24px}
 @media (max-width:820px){
- .make{height:auto;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:12px;padding-bottom:2px;scrollbar-width:none;overscroll-behavior-x:contain}
- .make::-webkit-scrollbar{display:none}
- .mk{flex:0 0 84%;height:min(470px,122vw);scroll-snap-align:center;cursor:default}
- .mk:not(.on):hover{transform:none}
- .mk-v{opacity:.45;filter:grayscale(.7)}
- .mk h3{font-size:24px}
+ .make:not(.mkjs){height:auto;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none}
+ .make:not(.mkjs) .mk{flex:0 0 84%;height:min(470px,122vw);scroll-snap-align:center}
+ .make:not(.mkjs) .mk-v{opacity:1;filter:none}
 }
+/* while a window is being resized, nothing eases (no card chasing the edge); the layout switch itself morphs */
+.make.mk-still .mk,.make.mk-still .mk-v,.make.mk-still .v-design .col,.mk-thread.mk-still .mk-fill{transition:none!important}
+::view-transition-group(mk0),::view-transition-group(mk1),::view-transition-group(mk2),::view-transition-group(mk3),::view-transition-group(mkbar){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-old(mk0),::view-transition-old(mk1),::view-transition-old(mk2),::view-transition-old(mk3),::view-transition-new(mk0),::view-transition-new(mk1),::view-transition-new(mk2),::view-transition-new(mk3){height:100%;object-fit:cover;object-position:50% 100%}
 </style>
 </head>
 <body>
@@ -1287,7 +1296,8 @@ dialog.view.in .v-info{opacity:1;transform:none}
   const root = document.getElementById("make"); if (!root) return;
   const cards = [...root.querySelectorAll(".mk")], dots = [...document.querySelectorAll(".mk-dot")], bar = document.querySelector(".mk-thread");
   const still = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 820px)");
-  let cur = -1, user = false, timer = 0, inView = false, kst = null, sewRaf = 0;
+  let cur = -1, user = false, timer = 0, inView = false, kst = null, sewRaf = 0, sewn = false;
+  root.classList.add("mkjs");
   function set(i, from) {
     if (i === cur || i < 0 || i >= cards.length) return;
     cur = i;
@@ -1295,15 +1305,16 @@ dialog.view.in .v-info{opacity:1;transform:none}
     dots.forEach((d, k) => { d.classList.toggle("on", k <= i); if (k === i) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current"); });
     bar.style.setProperty("--mkp", i / (cards.length - 1));
     const v = cards[i].querySelector(".mk-v"); cards.forEach(c => c.querySelector(".mk-v").classList.remove("play")); void v.offsetWidth; v.classList.add("play");
+    sewn = false;
     if (cards[i].dataset.step === "stitch") setTimeout(() => sew(cards[i]), narrow.matches ? 0 : 450); else cancelAnimationFrame(sewRaf);
-    if (from === "nav" && narrow.matches) {
-      const c = cards[i]; root.scrollTo({ left: c.offsetLeft - root.offsetLeft - (root.clientWidth - c.offsetWidth) / 2, behavior: still.matches ? "auto" : "smooth" });
-    }
+    if (from === "nav" && deck()) centre(still.matches ? "auto" : "smooth");
     schedule();
   }
+  const deck = () => root.classList.contains("mk-deck");
+  function centre(behavior) { const c = cards[cur]; if (c) root.scrollTo({ left: c.offsetLeft - root.offsetLeft - (root.clientWidth - c.offsetWidth) / 2, behavior }); }
   function pick(i) { user = true; clearTimeout(timer); set(i, "nav"); }
   cards.forEach((c, k) => {
-    c.addEventListener("click", () => { if (!narrow.matches) pick(k); });
+    c.addEventListener("click", () => { if (!deck()) pick(k); });
     c.querySelector(".mk-h").addEventListener("click", e => { e.stopPropagation(); pick(k); });
   });
   dots.forEach((d, k) => d.addEventListener("click", () => pick(k)));
@@ -1314,7 +1325,7 @@ dialog.view.in .v-info{opacity:1;transform:none}
   // swipe deck: the card nearest the middle opens
   let sraf = 0, navLock = 0;
   root.addEventListener("scroll", () => {
-    if (!narrow.matches || sraf) return;
+    if (!deck() || sraf || modeSwap) return;
     sraf = requestAnimationFrame(() => {
       sraf = 0; const mid = root.scrollLeft + root.clientWidth / 2;
       let best = 0, bd = 1e9; cards.forEach((c, k) => { const d = Math.abs(c.offsetLeft - root.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = k; } });
@@ -1325,7 +1336,7 @@ dialog.view.in .v-info{opacity:1;transform:none}
   // desktop auto-advance while the section is on screen, until the visitor takes over
   function schedule() {
     clearTimeout(timer);
-    if (user || still.matches || narrow.matches || !inView || document.hidden) return;
+    if (user || still.matches || deck() || !inView || document.hidden) return;
     timer = setTimeout(() => set((cur + 1) % cards.length, "auto"), cards[cur].dataset.step === "stitch" ? 6200 : 4800);
   }
   if ("IntersectionObserver" in window) new IntersectionObserver(es => { inView = es[0].isIntersecting; schedule(); }, { threshold: 0.35 }).observe(root);
@@ -1348,7 +1359,7 @@ dialog.view.in .v-info{opacity:1;transform:none}
     }
     return { cols, n: k, f, xs, ys, col, cont };
   }
-  function sew(card) {
+  function sew(card, instant) {
     if (cards[cur] !== card) return;
     const cv = card.querySelector("canvas");
     (kst = kst || fetch("stitches/chaathan.kst?v=16").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(parse).catch(() => null)).then(d => {
@@ -1370,19 +1381,56 @@ dialog.view.in .v-info{opacity:1;transform:none}
           ctx.stroke();
         }
       };
-      if (still.matches) { draw(0, d.n); return; }
+      if (still.matches || instant) { draw(0, d.n); sewn = true; return; }
       let done = 0, t0 = 0; const MS = 4200;
       const frame = t => {
         if (cards[cur] !== card) return;
         if (!t0) t0 = t;
         const to = Math.round(d.n * Math.min(1, (t - t0) / MS));
         if (to > done) { draw(done, to); done = to; }
-        if (done < d.n) sewRaf = requestAnimationFrame(frame);
+        if (done < d.n) sewRaf = requestAnimationFrame(frame); else sewn = true;
       };
       sewRaf = requestAnimationFrame(frame);
     });
   }
-  if (narrow.addEventListener) narrow.addEventListener("change", () => { const i = cur; cur = -1; set(Math.max(0, i), "nav"); });
+  // layout switch at the breakpoint: the cards morph from accordion to deck (and back) with a view transition where the
+  // browser has one, otherwise the new layout appears in one clean frame; the open card and the thread stay as they were
+  let modeSwap = false;
+  function applyMode(animate) {
+    const want = narrow.matches;
+    if (want === deck() && root.classList.contains("mkjs-ready")) return;
+    const swap = () => {
+      root.classList.toggle("mk-deck", want); root.classList.add("mkjs-ready");
+      if (want) centre("auto"); else root.scrollLeft = 0;
+      if (want) { clearTimeout(timer); } else schedule();
+    };
+    const finish = () => {
+      modeSwap = false; cards.forEach((c, k) => c.style.viewTransitionName = ""); bar.style.viewTransitionName = "";
+      if (cards[cur] && cards[cur].dataset.step === "stitch") sew(cards[cur], sewn);
+    };
+    modeSwap = true;
+    if (animate && document.startViewTransition && !still.matches && inView && document.visibilityState === "visible") {
+      cards.forEach((c, k) => c.style.viewTransitionName = "mk" + k); bar.style.viewTransitionName = "mkbar";
+      // the morph is decoration only: if the browser has not run the switch within 150 ms (tab not being drawn), skip it
+      let ran = false; const once = () => { if (!ran) { ran = true; swap(); } };
+      const vt = document.startViewTransition(once);
+      vt.ready.catch(() => {}); vt.updateCallbackDone.catch(() => {}); vt.finished.catch(() => {}).finally(finish);
+      setTimeout(() => { if (!ran) { try { vt.skipTransition(); } catch (e) {} once(); finish(); } }, 150);
+    } else { freeze(); swap(); requestAnimationFrame(finish); }
+  }
+  if (narrow.addEventListener) narrow.addEventListener("change", () => applyMode(true));
+  // live resize: freeze easing so cards never lag behind the window edge, keep the open card centred in the deck,
+  // and redraw the stitch canvas at its new size once resizing settles
+  let rsT = 0;
+  function freeze() { root.classList.add("mk-still"); bar.classList.add("mk-still"); clearTimeout(rsT); rsT = setTimeout(() => { root.classList.remove("mk-still"); bar.classList.remove("mk-still"); }, 180); }
+  let lastW = root.clientWidth, rsDone = 0;
+  if ("ResizeObserver" in window) new ResizeObserver(() => {
+    const w = root.clientWidth; if (w === lastW) return; lastW = w;
+    if (modeSwap) return;
+    freeze(); if (deck()) centre("auto");
+    clearTimeout(rsDone); rsDone = setTimeout(() => { if (cards[cur] && cards[cur].dataset.step === "stitch") sew(cards[cur], sewn); }, 200);
+  }).observe(root);
+  applyMode(false);
   set(0, "init");
 })();
 </script>
