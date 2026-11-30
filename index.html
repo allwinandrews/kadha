@@ -503,7 +503,7 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
 .fs-list>li{break-inside:avoid;margin-bottom:6px}
 .fs-list a{display:flex;align-items:baseline;gap:8px;padding:5px 0;color:var(--ink);text-decoration:none;font-size:15px}
 .fs-list a .fs-c{font:600 11px Inter,sans-serif;color:var(--ac,#6f6a64);font-variant-numeric:tabular-nums}
-.fs-list a:hover .fs-n,.fs-list a:focus-visible .fs-n{text-decoration:underline;text-decoration-color:var(--flame);text-underline-offset:4px}
+
 .fs-sub{list-style:none;margin:0 0 4px 12px;padding:0 0 0 12px;border-left:1px dashed #3a3532}
 .fs-sub a{font-size:13px;color:#cfcac3;padding:3px 0}
 .fcontact{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
@@ -516,6 +516,40 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
 @media (max-width:900px){footer .fgrid{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}.fbrand img{width:96px;height:96px;margin:-14px -8px -14px -16px}}
 @media (max-width:560px){footer.foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.fw{--fh:118px;gap:10px;padding:26px 0 20px}footer .fgrid{grid-template-columns:1fr;gap:30px}.fs-list{columns:1}.fbtn{width:100%;justify-content:center}.fcontact{align-items:stretch}}
 @media (prefers-reduced-motion:reduce){.fw-tile,.fw-tile img,.fw-lab,.fstitch span{transition:none}}
+/* round 3 (2026-11-30): stitching switch, footer series tiles */
+.st-btn .st-x{opacity:0;transition:opacity .2s}
+.st-btn.off .st-x{opacity:1}
+.st-btn.off{color:var(--mute)}
+footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
+.fseries{grid-column:1/-1;order:3}
+.fs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.fs-tile{position:relative;display:flex;align-items:center;gap:14px;padding:14px 14px 16px;border:1px solid #2a2725;border-radius:8px;background:#0d0c0b;color:var(--ink);text-decoration:none;overflow:hidden;transition:border-color .25s,transform .25s,background .25s}
+.fs-tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ac,#444);opacity:.9}
+.fs-fan{position:relative;flex:none;width:54px;height:46px}
+.fs-fan img{position:absolute;left:14px;top:2px;width:30px;height:42px;object-fit:cover;border-radius:3px;border:1px solid rgba(255,255,255,.2);background:#111;box-shadow:0 3px 8px rgba(0,0,0,.6);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.fs-fan img:nth-child(1){transform:rotate(-13deg) translateX(-9px)}
+.fs-fan img:nth-child(2){transform:rotate(11deg) translateX(9px)}
+.fs-fan img:last-child{transform:none;z-index:1}
+.fs-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fs-n{font-size:16px;font-weight:600;line-height:1.2}
+.fs-c{font:600 11px Inter,sans-serif;letter-spacing:.06em;color:var(--ac,#6f6a64)}
+.fs-tile:active{transform:scale(.98)}
+.fs-tile:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
+.fs-wide{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:0;border:0}
+.fs-wide .fs-tile{flex:0 0 auto;min-width:210px}
+.fs-pills{display:flex;flex-wrap:wrap;gap:8px}
+.fs-pill{display:inline-flex;align-items:baseline;gap:7px;padding:9px 13px;border:1px solid #2f2b28;border-radius:999px;color:#d8d3cc;text-decoration:none;font-size:14px;transition:border-color .2s,color .2s}
+.fs-pill b{font:600 11px Inter,sans-serif;color:var(--ac,#6f6a64)}
+.fs-pill:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
+@media (hover:hover){
+ .fs-tile:hover{border-color:color-mix(in srgb,var(--ac,#666) 60%,#2a2725);background:#121110;transform:translateY(-2px)}
+ .fs-tile:hover .fs-fan img:nth-child(1){transform:rotate(-20deg) translate(-13px,1px)}
+ .fs-tile:hover .fs-fan img:nth-child(2){transform:rotate(18deg) translate(13px,1px)}
+ .fs-pill:hover{border-color:var(--ac,#888);color:var(--ink)}
+}
+@media (max-width:900px){footer .fgrid{grid-template-columns:1fr}.fcontact{order:2}}
+@media (max-width:560px){.fs-grid{grid-template-columns:1fr 1fr;gap:10px}.fs-tile{flex-direction:column;align-items:flex-start;gap:10px;padding:12px 12px 14px}.fs-n{font-size:15px}.fs-wide{display:grid;grid-template-columns:1fr;gap:10px}.fs-wide .fs-tile{flex-direction:row;align-items:center;min-width:0}}
+@media (prefers-reduced-motion:reduce){.fs-tile,.fs-fan img{transition:none}}
 </style>
 </head>
 <body>
@@ -1036,6 +1070,20 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
   bar.appendChild(note);   // sound toggle sits right under the stitching pile
   fig.replaceChildren(deck, bar, cap);
 
+  // live stitching on/off (remembered; off by default for reduced motion). Off = finished designs only.
+  const ST_KEY = "kadhaStitch";
+  let stitchOn = !still.matches; try { const v = localStorage.getItem(ST_KEY); if (v) stitchOn = v === "on"; } catch (_) {}
+  window.kadhaStitchOn = () => stitchOn;
+  const bSt = document.createElement("button"); bSt.type = "button"; bSt.className = "deck-btn st-btn";
+  bSt.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 4 9 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="18.2" cy="4.8" r="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M9 14c-3 1-5 3-4 5s4 1 5-1-1-3-3-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="st-x" d="M4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const stLabel = () => { bSt.setAttribute("aria-pressed", stitchOn ? "true" : "false"); bSt.setAttribute("aria-label", stitchOn ? "Live stitching on. Turn off to see finished designs" : "Live stitching off. Turn on to watch designs sew"); bSt.title = stitchOn ? "Live stitching: on" : "Live stitching: off"; bSt.classList.toggle("off", !stitchOn); };
+  stLabel();
+  if (sb) sb.after(bSt); else bar.prepend(bSt);
+  bSt.addEventListener("click", () => {
+    stitchOn = !stitchOn; try { localStorage.setItem(ST_KEY, stitchOn ? "on" : "off"); } catch (_) {}
+    stLabel(); const t = order[0]; stop(); sew(t);                                   // switch straight away: sew now, or show it finished
+    document.dispatchEvent(new Event("kadha-stitch"));
+  });
   const loadRest = () => cards.forEach(c => { const im = c.el.querySelector("img"); if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } });
   const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(loadRest);
   if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });   // cards behind the top six: fetched once the page is in
@@ -1107,6 +1155,7 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
     if (cur === c) return;
     stop(); cur = c;
     if (still.matches || !window.fetch) { c.el.classList.add("done"); return; }
+    if (!stitchOn) { c.el.classList.add("done"); clearTimeout(adv); adv = setTimeout(advance, 4000); if (window.KS) KS.sewing(false); return; }   // finished designs only
     const token = c;
     load(c).then(d => {
       if (cur !== token) return;
@@ -1187,10 +1236,7 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
       stop(); clearTimeout(backT);
       const finish = () => {
         settle(c); c.el.style.zIndex = 99; place(true);                             // 2: lifts above and lands on top
-        cur = c; c.el.classList.add("done");                                      // already seen: finished preview, no re-sewing
-        c.el.classList.remove("shine"); void c.el.offsetWidth; c.el.classList.add("shine"); setTimeout(() => c.el.classList.remove("shine"), 1000);
-        clearTimeout(adv); adv = 0; due = false; backT = setTimeout(() => { backT = 0; advance(); }, 8000);   // time to look before auto-play carries on
-        setTimeout(done, 420);
+        setTimeout(() => { if (order[0] === c) sew(c); done(); }, 360);              // then sews again, like any card that reaches the top
       };
       if (still.matches) { finish(); return; }
       c.el.style.zIndex = 0; c.el.classList.add("under");
@@ -1344,10 +1390,17 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
     stage.after(ui);
     if (gi === 0 && n > 1) { const h = document.createElement("p"); h.className = "fan-hint"; h.textContent = "Swipe to turn. Tap the front design to open it."; ui.after(h); }
     const C = { g, stage, ring, faces, cs, n, S, step: 360 / S, th: 0, target: 0, vel: 0, R: 0, cw: 0, live: false, cap, front: -1, dragging: false, spd: 0, moved: false, capT: 0,
+      dir: gi % 2 ? -1 : 1, vis: false, hover: false, pauseUntil: 0, autoing: false,
       cn: cap.querySelector(".cn"), cm: cap.querySelector(".cm"), cnum: cap.querySelector(".cnum"), cprog: cap.querySelector(".cprog>span") };
     cap.querySelector(".ctot").textContent = " / " + n; if (n < 2) cap.querySelector(".cbar").remove();
     g._cyl = C; cs.forEach(c => c._cyl = C); cyls.push(C);
     prev.addEventListener("click", () => turn(C, -1)); next.addEventListener("click", () => turn(C, 1));
+    // auto-turn pauses while a mouse rests on the drum or it has keyboard focus
+    stage.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { C.hover = true; hold(C, 0); } });
+    stage.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { C.hover = false; hold(C); } });
+    stage.addEventListener("focusin", () => { C.hover = true; hold(C, 0); }); stage.addEventListener("focusout", () => { C.hover = false; hold(C); });
+    ui.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { C.hover = true; hold(C, 0); } });
+    ui.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { C.hover = false; hold(C); } });
     stage.addEventListener("keydown", e => {
       if (e.key === "ArrowRight") { e.preventDefault(); turn(C, 1); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); turn(C, -1); }
@@ -1422,6 +1475,9 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
   function loop(t) {
     const dt = Math.min(64, last ? t - last : 16); last = t; let any = false;
     for (const C of cyls) {
+      const au = autoOn(C);
+      if (au) { C.target += C.dir * (C.step / 4600) * dt; C.live = true; C.autoing = true; }   // slow drift: one design every ~4.6 s
+      else if (C.autoing) { C.autoing = false; C.target = Math.round(C.target / C.step) * C.step; C.moved = false; }   // stop on a design
       if (!C.live) continue;
       const th0 = C.th;
       if (!C.dragging) {
@@ -1432,15 +1488,23 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
       C.spd = C.spd * 0.7 + (Math.abs(C.th - th0) / dt) * 0.3;
       if (Math.abs(C.th - th0) > 0.05) C.moved = true;
       if (!C.live) C.spd = 0;
+      if (C.autoing) C.moved = false;                                      // the settle + sheen are for designs people choose
       render(C); if (C.live) any = true; else settled(C);
     }
     raf = any ? requestAnimationFrame(loop) : 0; if (!any) last = 0;
   }
   function wake(C) { C.live = true; if (!raf) raf = requestAnimationFrame(loop); }
-  function goSlot(C, slot) { C.target = -slot * C.step; wake(C); }
-  function turn(C, d) { if (C.S < 2) return; if (window.KS) KS.swipe(); C.target = Math.round(C.target / C.step) * C.step - d * C.step; wake(C); }
+  // auto-turn: only on screen, never for reduced motion, paused by any interaction and resumed ~4 s after it
+  const viewOpenD = () => view.open;
+  function autoOn(C) { return C.S > 1 && C.vis && !still.matches && !C.dragging && !C.hover && Date.now() > C.pauseUntil && !viewOpenD() && !document.hidden; }
+  function hold(C, ms = 4000) { C.pauseUntil = ms ? Date.now() + ms : Infinity; if (!ms) C.pauseUntil = Date.now() + 1e9; else C.pauseUntil = Date.now() + ms; if (C.autoing) { C.autoing = false; C.target = Math.round(C.target / C.step) * C.step; wake(C); } }
+  setInterval(() => { for (const C of cyls) if (!C.hover && C.pauseUntil > Date.now() + 5000) C.pauseUntil = Date.now() + 4000; for (const C of cyls) if (autoOn(C)) wake(C); }, 700);
+  if ("IntersectionObserver" in window) { const vio = new IntersectionObserver(es => es.forEach(e => { const C = e.target._cylRef2; if (C) { C.vis = e.isIntersecting; if (C.vis) wake(C); } }), { threshold: 0.25 }); cyls.forEach(C => { C.stage._cylRef2 = C; vio.observe(C.stage); }); }
+  function goSlot(C, slot) { hold(C); C.target = -slot * C.step; wake(C); }
+  function turn(C, d) { if (C.S < 2) return; hold(C); if (window.KS) KS.swipe(); C.target = Math.round(C.target / C.step) * C.step - d * C.step; wake(C); }
   function spinTo(c) {                                                       // bring this design round to the front (shortest way)
     const C = c._cyl; if (!C || C.S < 2) return;
+    hold(C);
     const i = C.cs.indexOf(c), cur = Math.round(-C.target / C.step);
     let best = cur, bd = 1e9;
     for (let k = cur - C.S; k <= cur + C.S; k++) if (mod(k, C.S) % C.n === i && Math.abs(k - cur) < bd) { bd = Math.abs(k - cur); best = k; }
@@ -1454,6 +1518,7 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
     const st = C.stage; let id = null, x0 = 0, y0 = 0, th0 = 0, axis = 0, hist = [], moved = false;
     st.addEventListener("pointerdown", e => {
       if (C.S < 2 || (e.pointerType === "mouse" && e.button !== 0)) return;
+      hold(C);
       id = e.pointerId; x0 = e.clientX; y0 = e.clientY; th0 = C.th; axis = 0; moved = false; hist = [[e.timeStamp, e.clientX]];
     });
     st.addEventListener("pointermove", e => {
@@ -1500,11 +1565,6 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
     const ro = new ResizeObserver(es => { for (const e of es) { const C = e.target._cylRef; if (C) { const w = Math.round(e.contentRect.width); if (w !== C.lastW) { C.lastW = w; layout(C); C.th = C.target; render(C); } } } });
     cyls.forEach(C => { C.stage._cylRef = C; ro.observe(C.stage); });
   } else addEventListener("resize", () => cyls.forEach(C => { layout(C); render(C); }));
-  // first drum on screen gives a small turn and back, so people see it moves
-  if ("IntersectionObserver" in window && !still.matches) {
-    const first = cyls.find(C => C.S > 1);
-    if (first) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(() => { if (first.dragging || first.target !== 0) return; first.target = -first.step * 0.35; wake(first); setTimeout(() => { if (!first.dragging) { first.target = 0; wake(first); } }, 520); }, 400); } }, { threshold: 0.6 }); io.observe(first.stage); }
-  }
   function pick(cs, i) {
     if (busy || view.open) return;
     open(cs, i);
@@ -1972,7 +2032,7 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
           ctx.stroke();
         }
       };
-      if (still.matches || instant) { draw(0, d.n); sewn = true; return; }
+      if (still.matches || instant || (window.kadhaStitchOn && !window.kadhaStitchOn())) { draw(0, d.n); sewn = true; return; }
       let done = 0, t0 = 0; const MS = 4200;
       const frame = t => {
         if (cards[cur] !== card) return;
@@ -2010,6 +2070,7 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
     } else { freeze(); swap(); requestAnimationFrame(finish); }
   }
   if (narrow.addEventListener) narrow.addEventListener("change", () => applyMode(true));
+  document.addEventListener("kadha-stitch", () => { if (cards[cur] && cards[cur].dataset.step === "stitch") sew(cards[cur], !(window.kadhaStitchOn && window.kadhaStitchOn())); });
   // live resize: freeze easing so cards never lag behind the window edge, keep the open card centred in the deck,
   // and redraw the stitch canvas at its new size once resizing settles
   let rsT = 0;
@@ -2103,25 +2164,31 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
   });
   // keyboard: a focused tile scrolls into view inside its row
   fw.addEventListener("focusin", e => { const t = e.target.closest(".fw-tile"); if (!t) return; const R = rows.find(r => r.tr.contains(t)); const rb = R.row.getBoundingClientRect(), tb = t.getBoundingClientRect(); if (tb.left < rb.left + 20 || tb.right > rb.right - 20) { R.x += (rb.left + rb.width / 2) - (tb.left + tb.width / 2); kick(); } });
-  // series index with live counts, built from the series bar (Masterpieces artists open their tab)
+  // series index as tiles: a little fan of each series' designs, its name, count and accent; Masterpieces spans the row
+  // with its artists as pills. Built from the series bar, so names and counts follow the site.
   const idx = document.getElementById("fseries");
   if (idx) {
     const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const thumb = c => "img/t/" + c.dataset.d + ".webp?v=13";
+    const cardsFor = id => { const h = document.getElementById(id); if (!h) return []; const scope = h.closest(".sb") || h.closest(".apanel") || document.getElementById(id + "-panel"); return scope ? [...scope.querySelectorAll(".card")] : []; };
     idx.appendChild(mk("h3", "", "The stories"));
-    const ul = mk("ul", "fs-list");
+    const grid = mk("div", "fs-grid");
     document.querySelectorAll(".chips.main a").forEach(a => {
-      const li = mk("li"), l = mk("a"); l.href = a.getAttribute("href");
-      const ac = a.style.getPropertyValue("--ac"); if (ac) l.style.setProperty("--ac", ac);
-      l.append(mk("span", "fs-n", (a.querySelector(".lb") || a).textContent.trim()), mk("span", "fs-c", (a.querySelector(".n") || {}).textContent || ""));
-      li.appendChild(l);
-      if (a.hasAttribute("data-group")) {
-        const sub = mk("ul", "fs-sub");
-        document.querySelectorAll(".chips.arts a:not(.set)").forEach(x => { const sl = mk("a"); sl.href = x.getAttribute("href"); sl.append(mk("span", "fs-n", (x.querySelector(".lb") || x).textContent.trim()), mk("span", "fs-c", (x.querySelector(".n") || {}).textContent || "")); const sli = mk("li"); sli.appendChild(sl); sub.appendChild(sli); });
-        li.appendChild(sub);
-      }
-      ul.appendChild(li);
+      const id = a.getAttribute("href").slice(1), group = a.hasAttribute("data-group");
+      const t = mk("a", "fs-tile" + (group ? " wide" : "")); t.href = "#" + id;
+      const ac = a.style.getPropertyValue("--ac"); if (ac) t.style.setProperty("--ac", ac);
+      const fan = mk("span", "fs-fan"); fan.setAttribute("aria-hidden", "true");
+      const pick = group ? [...document.querySelectorAll(".apanel")].map(p => p.querySelector(".card")).filter(Boolean).slice(0, 3) : cardsFor(id).slice(0, 3);
+      pick.slice().reverse().forEach(c => { const im = mk("img"); im.src = thumb(c); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; fan.appendChild(im); });
+      const txt = mk("span", "fs-t"); txt.append(mk("span", "fs-n", (a.querySelector(".lb") || a).textContent.trim()), mk("span", "fs-c", ((a.querySelector(".n") || {}).textContent || "") + " designs"));
+      t.append(fan, txt);
+      if (!group) { grid.appendChild(t); return; }
+      const wrap = mk("div", "fs-wide"); wrap.style.setProperty("--ac", ac || ""); wrap.appendChild(t);
+      const pills = mk("div", "fs-pills");
+      document.querySelectorAll(".chips.arts a:not(.set)").forEach(x => { const pl = mk("a", "fs-pill"); pl.href = x.getAttribute("href"); const xa = x.style.getPropertyValue("--ac"); if (xa) pl.style.setProperty("--ac", xa); pl.append(mk("span", "", (x.querySelector(".lb") || x).textContent.trim()), mk("b", "", (x.querySelector(".n") || {}).textContent || "")); pills.appendChild(pl); });
+      wrap.appendChild(pills); grid.appendChild(wrap);
     });
-    idx.appendChild(ul);
+    idx.appendChild(grid);
   }
   // the running stitch sews across when the footer comes into view
   const st = document.querySelector(".fstitch");
