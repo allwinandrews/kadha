@@ -468,6 +468,11 @@ dialog.view.in .v-info{opacity:1;transform:none}
 dialog.view::backdrop{opacity:calc(1 - var(--pull,0) * .75)}
 dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-nav{opacity:calc(1 - var(--pull,0));transition:none}
 @media (prefers-reduced-motion:reduce){.v-zchip{animation:none}.v-zhint{transition:none}}
+/* pile depth: a card passing under the stack is a touch smaller and dimmer; .pull follows the finger without easing */
+.dcard{transition:transform .55s cubic-bezier(.2,.8,.2,1),width .35s ease,scale .35s ease,filter .35s ease}
+.dcard.under{scale:.94;filter:brightness(.72)}
+.dcard.pull{transition:scale .2s,filter .2s}
+@media (prefers-reduced-motion:reduce){.dcard{transition:none}}
 </style>
 </head>
 <body>
@@ -1003,7 +1008,7 @@ dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-n
     clearTimeout(adv); adv = 0; due = false;
     if (still.matches) return;
     if (!seen || hover || id !== null || document.hidden) { due = true; return; }
-    deal(-1);
+    next();
   }
   function resume() { if (due && !adv) adv = setTimeout(advance, 1000); }
   // any part of the pile on screen counts: cards keep dealing and the machine sound plays
@@ -1095,53 +1100,77 @@ dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-n
     });
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (!cur) sew(order[0]); });
-  let backT = 0;
-  function back() {                    // the card dealt last comes back: out from under the pile, round, onto the top
-    if (order.length < 2) return;
-    const c = order.pop(); order.unshift(c); if (window.KS) KS.swipe();
-    stop(); clearTimeout(backT);
-    const finish = () => {
-      place(true);
-      cur = c; c.el.classList.add("done");             // already seen: show the finished preview, no re-sewing
-      c.el.classList.remove("shine"); void c.el.offsetWidth; c.el.classList.add("shine"); setTimeout(() => c.el.classList.remove("shine"), 1000);
-      clearTimeout(adv); adv = 0; due = false; backT = setTimeout(() => { backT = 0; advance(); }, 8000);   // give them time to look before auto-play carries on
-    };
-    if (still.matches) { finish(); return; }
-    c.el.style.transition = "transform .26s cubic-bezier(.4,0,.6,1)";
-    c.el.style.transform = `translate(calc(-50% + 128%), -58%) rotate(22deg)`;          // slides out from under, to the right
-    setTimeout(() => { c.el.style.transition = ""; c.el.style.zIndex = 99; finish(); }, 250);   // then rides over the top and settles
-  }
-  function deal(dir) {                 // top card flies off, then slides in at the back of the pile
-    const c = order.shift(); order.push(c); pose(c); if (dir && window.KS) KS.swipe();
-    if (!still.matches && dir) {
-      c.el.style.zIndex = 99;
-      c.el.style.transform = `translate(calc(-50% + ${dir * 140}%), -55%) rotate(${dir * 25}deg)`;
-      setTimeout(place, 260);
+  // Moves read as a real deck: NEXT sends the top card out to the left, then it drops underneath (smaller, dimmer) and
+  // slides back in under the stack; BACK pulls the bottom card out to the right from under the pile, lifts it above and
+  // lays it on top. Each move is two short phases; taps that arrive mid-move are queued and played in order.
+  let backT = 0, busy = false; const queue = [];
+  const W = () => deck.clientWidth * 0.52;
+  const T = (x, y, r) => `translate(calc(-50% + ${x}%), calc(-50% + ${y}%)) rotate(${r}deg)`;
+  function run(fn) { if (busy) { if (queue.length < 4) queue.push(fn); return; } busy = true; fn(() => { busy = false; const nx = queue.shift(); if (nx) run(nx); }); }
+  function settle(c) { c.el.classList.remove("under", "pull"); c.el.style.transition = ""; }
+  function next(fromDrag) {
+    clearTimeout(backT);
+    run(done => {
+      const c = order.shift(); order.push(c); pose(c); if (window.KS) KS.swipe();
+      if (still.matches) { place(); done(); return; }
+      c.el.style.zIndex = 99; c.el.style.transition = fromDrag ? "transform .2s ease-out" : "transform .3s cubic-bezier(.4,0,.7,1)";
+      c.el.style.transform = T(-128, -4, -18);                                     // 1: out to the left, above the pile
       order.slice(0, -1).forEach((d, i) => { d.el.style.zIndex = order.length - i; });
-      return;
-    }
-    place();
+      setTimeout(() => {
+        c.el.style.zIndex = 0; c.el.classList.add("under"); c.el.style.transition = "";   // 2: drops below and slides back in under the stack
+        place();
+        setTimeout(() => { c.el.classList.remove("under"); done(); }, 380);
+      }, fromDrag ? 190 : 290);
+    });
   }
+  function back(fromDrag) {
+    run(done => {
+      if (order.length < 2) { done(); return; }
+      const c = order.pop(); order.unshift(c); if (window.KS) KS.swipe();
+      stop(); clearTimeout(backT);
+      const finish = () => {
+        settle(c); c.el.style.zIndex = 99; place(true);                             // 2: lifts above and lands on top
+        cur = c; c.el.classList.add("done");                                      // already seen: finished preview, no re-sewing
+        c.el.classList.remove("shine"); void c.el.offsetWidth; c.el.classList.add("shine"); setTimeout(() => c.el.classList.remove("shine"), 1000);
+        clearTimeout(adv); adv = 0; due = false; backT = setTimeout(() => { backT = 0; advance(); }, 8000);   // time to look before auto-play carries on
+        setTimeout(done, 420);
+      };
+      if (still.matches) { finish(); return; }
+      c.el.style.zIndex = 0; c.el.classList.add("under");
+      c.el.style.transition = fromDrag ? "transform .18s ease-out, scale .3s, filter .3s" : "transform .3s cubic-bezier(.3,0,.6,1), scale .3s, filter .3s";
+      c.el.style.transform = T(128, -4, 18);                                      // 1: out to the right, still under the pile
+      setTimeout(finish, fromDrag ? 170 : 290);
+    });
+  }
+  function deal(dir) { next(false); }
   deck.addEventListener("keydown", e => {
-    if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); clearTimeout(backT); deal(-1); }
+    if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); next(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
   });
-  bNext.addEventListener("click", () => { clearTimeout(backT); deal(-1); resume(); });
+  bNext.addEventListener("click", () => { next(); resume(); });
   bBack.addEventListener("click", () => back());
 
-  // pointer: drag the top card sideways; a fling or a long drag deals it, a tap deals it too, a vertical move scrolls the page
-  let sx = 0, sy = 0, dx = 0, dy = 0, id = null, t0 = 0, moved = false;
+  // pointer: drag left = the top card follows the finger (let go past ~a fifth of the pile, or flick, and it goes under);
+  // drag right = the bottom card is pulled out from under on the right (far enough and it comes onto the top);
+  // a tap = next; a vertical move scrolls the page
+  let sx = 0, sy = 0, dx = 0, dy = 0, id = null, t0 = 0, moved = false, pullC = null;
   deck.addEventListener("pointerdown", e => {
-    if (e.button > 0) return;
-    id = e.pointerId; sx = e.clientX; sy = e.clientY; dx = dy = 0; t0 = performance.now(); moved = false;
+    if (e.button > 0 || busy) return;
+    id = e.pointerId; sx = e.clientX; sy = e.clientY; dx = dy = 0; t0 = performance.now(); moved = false; pullC = null;
   });
   deck.addEventListener("pointermove", e => {
     if (e.pointerId !== id) return;
     dx = e.clientX - sx; dy = e.clientY - sy;
     if (!moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { moved = true; deck.classList.add("drag"); try { deck.setPointerCapture(id); } catch (_) {} }
-    if (moved) {
-      const c = order[0], w = deck.clientWidth * 0.52;
-      c.el.style.transform = `translate(calc(-50% + ${dx / w * 100}%), calc(-50% + ${dy * 0.3 / (w * 1.5) * 100}%)) rotate(${c.r * 0.25 + dx / 18}deg)`;
+    if (!moved) return;
+    const w = W();
+    if (dx <= 0) {
+      if (pullC) { settle(pullC); place(true); pullC = null; }
+      const c = order[0];
+      c.el.style.transform = T(dx / w * 100, dy * 0.3 / (w * 1.5) * 100, c.r * 0.25 + dx / 18);
+    } else {
+      if (!pullC && order.length > 1) { pullC = order[order.length - 1]; pullC.el.classList.add("under", "pull"); pullC.el.style.zIndex = 0; }
+      if (pullC) { const k = Math.min(1, dx / (w * 1.1)); pullC.el.style.transform = T(pullC.x + (128 - pullC.x) * k, pullC.y * (1 - k) - 4 * k, pullC.r + (18 - pullC.r) * k); }
     }
   });
   function end(e) {
@@ -1149,10 +1178,15 @@ dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-n
     const fast = Math.abs(dx) / Math.max(1, performance.now() - t0) > 0.5;
     deck.classList.remove("drag");
     if (moved) {
-      if (Math.abs(dx) > deck.clientWidth * 0.18 || fast) { if (dx < 0) { clearTimeout(backT); deal(-1); } else { place(true); back(); } }
-      else place(true);
+      const far = Math.abs(dx) > deck.clientWidth * 0.18 || fast;
+      if (dx < 0) { if (far) next(true); else place(true); }
+      else if (pullC) {
+        const c = pullC; pullC = null;
+        if (far) { c.el.classList.remove("pull"); back(true); }
+        else { c.el.classList.remove("pull"); c.el.style.transition = ""; place(true); setTimeout(() => settle(c), 400); }   // slides back under
+      }
     }
-    else if (e.type === "pointerup" && Math.abs(dy) < 10) { clearTimeout(backT); deal(-1); }
+    else if (e.type === "pointerup" && Math.abs(dy) < 10) next();
     if (!backT) resume();
   }
   deck.addEventListener("pointerup", end); deck.addEventListener("pointercancel", end);
