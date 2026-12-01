@@ -807,7 +807,7 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
     loading = fetch("snd/stitch.mp3?v=5").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej))).then(b => { buf = b; }).catch(() => {});
   }
-  on = false; try { on = localStorage.getItem("kadha-sound") === "on"; } catch (_) {}   // off until the visitor turns it on
+  on = true; try { on = localStorage.getItem("kadha-sound2") !== "off"; } catch (_) {}   // on unless the visitor turned it off (plays from their first tap)
   const btn = document.getElementById("snd");
   function paint() {
     if (!btn) return;
@@ -828,7 +828,7 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
   }
   ["pointerup", "touchend", "click", "keydown"].forEach(t => addEventListener(t, wake, { passive: true, capture: true }));
   if (btn) btn.addEventListener("click", () => {
-    on = !on; try { localStorage.setItem("kadha-sound", on ? "on" : "off"); } catch (_) {}
+    on = !on; try { localStorage.setItem("kadha-sound2", on ? "on" : "off"); } catch (_) {}
     paint();
     if (on) setTimeout(() => KS.zoomIn(), 30); else KS.sewing(false);
   });
@@ -1092,7 +1092,7 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
   fig.replaceChildren(deck, bar, cap);
 
   // live stitching on/off (remembered; off by default for reduced motion). Off = finished designs only.
-  const ST_KEY = "kadhaStitch";
+  const ST_KEY = "kadhaStitch2";                                            // new key: earlier saved "off" choices start fresh (on)
   let stitchOn = !still.matches; try { const v = localStorage.getItem(ST_KEY); if (v) stitchOn = v === "on"; } catch (_) {}
   window.kadhaStitchOn = () => stitchOn;
   const bSt = document.createElement("button"); bSt.type = "button"; bSt.className = "deck-btn st-btn";
