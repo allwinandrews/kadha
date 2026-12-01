@@ -554,6 +554,42 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
 .series .sml,.group .sml{display:block;margin-top:4px;font-size:clamp(15px,1.6vw,18px);font-weight:500;color:color-mix(in srgb,var(--ac,#9a958e) 55%,#9a958e);letter-spacing:.01em}
 .series.sub .sml,.series.set .sml{font-size:14px}
 .v-after{margin:6px 0 0;font-size:13px;font-style:italic;color:var(--mute)}
+/* first real piece: preview / real-thread slider, stats and close-ups */
+.first-in{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:56px;align-items:center}
+.cmp{position:relative;aspect-ratio:720/1056;margin:0 auto;width:min(100%,520px,calc(82svh * 720 / 1056));overflow:hidden;border-radius:4px;background:#0c0b0a;box-shadow:0 30px 80px -30px rgba(242,61,28,.25),0 0 0 1px #1d1b19;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cmp-b{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p))}
+.cmp-h{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 12px rgba(0,0,0,.6);pointer-events:none}
+.cmp-h i{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#000;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.cmp-l{position:absolute;top:12px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.72);font:600 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);pointer-events:none;transition:opacity .2s}
+.cmp-l-a{left:12px}.cmp-l-b{right:12px;color:var(--ink);border:1px solid rgba(242,61,28,.6)}
+.cmp[data-side="a"] .cmp-l-b,.cmp[data-side="b"] .cmp-l-a{opacity:.35}
+.cmp-r{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;-webkit-appearance:none;appearance:none;background:none}
+.cmp-r:focus-visible{opacity:0}.cmp:focus-within{outline:2px solid var(--ink);outline-offset:4px}
+.first-txt h2 em{color:var(--flame);font-style:italic}
+.first-txt .sub{margin-bottom:28px}
+.fstats{list-style:none;display:flex;gap:28px;margin:0 0 28px;padding:0}
+.fstats b{display:block;font:600 clamp(24px,3vw,32px)/1 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
+.fstats span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.fdet{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 28px}
+.fdet figure{margin:0;position:relative;overflow:hidden;border-radius:3px;aspect-ratio:1;background:#0c0b0a}
+.fdet img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.fdet figcaption{position:absolute;left:8px;bottom:8px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.72);font:500 12px Inter,sans-serif;color:var(--ink)}
+@media (hover:hover){.fdet figure:hover img{transform:scale(1.06)}}
+.first-cta{display:flex;flex-wrap:wrap;gap:12px}
+.deck-note a{color:var(--ink);text-underline-offset:3px}
+.v-seg{display:inline-flex;margin:0 0 18px;border:1px solid #3a3734;border-radius:999px;padding:3px}
+.v-seg[hidden]{display:none}
+.v-seg button{min-height:36px;padding:6px 14px;border:0;border-radius:999px;background:none;color:var(--mute);font:600 12px Inter,sans-serif;letter-spacing:.06em;cursor:pointer}
+.v-seg button[aria-pressed="true"]{background:var(--ink);color:#000}
+@media (max-width:860px){
+ .first-in{grid-template-columns:1fr;gap:32px}
+ .cmp{width:min(100%,440px)}
+ .fstats{gap:20px}
+}
+@media (max-width:640px){
+ .v-seg{grid-column:1/-1;margin:4px 0 0;justify-self:start}
+}
 /* button states (2026-12-01): muted sound reads as off; the stitching switch is a full round button like the rest */
 .snd[aria-pressed="false"]{color:var(--mute);border-color:#3a3734;background:rgba(12,11,10,.85)}
 .snd[aria-pressed="false"] svg{opacity:.75}
@@ -596,13 +632,34 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
  </figure>
 </div>
 
+<section id="first" class="first" aria-labelledby="first-h"><div class="wrap first-in">
+ <div class="cmp" id="cmp" style="--p:50%">
+  <img class="cmp-a" src="img/chaathan.webp?v=20" alt="Chaathan as a digital stitch preview" width="720" height="1056" loading="lazy">
+  <div class="cmp-b"><img src="img/real/chaathan-real.webp?v=1" alt="Chaathan, the first real embroidered back piece" width="720" height="1056" loading="lazy"></div>
+  <span class="cmp-l cmp-l-a">Preview</span><span class="cmp-l cmp-l-b">Real thread</span>
+  <span class="cmp-h" aria-hidden="true"><i><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span>
+  <input class="cmp-r" type="range" min="0" max="100" value="50" aria-label="Slide between the stitch preview and the real embroidered piece">
+ </div>
+ <div class="first-txt">
+  <p class="eyebrow">Off the machine</p>
+  <h2 class="serif" id="first-h">The first one is <em>real.</em></h2>
+  <p class="sub">Chaathan, the first Kadha back piece, stitched in Kerala. Drag across it to watch the preview turn into thread.</p>
+  <ul class="fstats"><li><b>232,668</b><span>stitches</span></li><li><b>14</b><span>thread colours</span></li><li><b>38 × 56</b><span>cm</span></li></ul>
+  <div class="fdet">
+   <figure><img src="img/real/chaathan-face.webp?v=1" alt="Close-up of Chaathan's stitched face, white eyes and fangs" width="900" height="900" loading="lazy"><figcaption>The face</figcaption></figure>
+   <figure><img src="img/real/chaathan-texture.webp?v=1" alt="Angled close-up showing the raised thread texture" width="900" height="900" loading="lazy"><figcaption>Raised thread</figcaption></figure>
+  </div>
+  <div class="first-cta"><button class="btn" type="button" id="first-res">Reserve Chaathan</button><button class="btn ghost" type="button" id="first-open">See it full size</button></div>
+ </div>
+</div></section>
+
 <section id="stories"><div class="wrap">
  <h2 class="serif">The stories</h2>
  <p class="sub" data-ml="37 ഡിസൈനുകൾ, പന്ത്രണ്ട് പരമ്പരകളിൽ. എല്ലാം പുറകിൽ വലുതായി തുന്നിയത്. ഇവ പ്രിവ്യൂകളാണ്; ഓരോന്നും തുന്നിക്കഴിയുമ്പോൾ യഥാർത്ഥ ഫോട്ടോകൾ വരും.">37 designs in twelve series, all stitched big on the back. These are stitch previews; real photos replace them as each piece is made.</p>
  <div class="snav" id="snav"><nav class="chips main" aria-label="Series"><a href="#s-spirits" data-ml="ഇരുളിന്റെ അധിപർ">Spirits of the Night</a><a href="#s-gods" data-ml="ദേവരും ഇതിഹാസങ്ങളും">Gods &amp; Epics</a><a href="#s-samurai" data-ml="വാളിന്റെ വഴി">Way of the Blade</a><a href="#s-vikings" data-ml="ഓഡിന്റെ പോരാളികൾ">Vikings</a><a href="#s-art" data-ml="മാസ്റ്റർപീസുകൾ">Masterpieces</a><a href="#s-warriors" data-ml="അങ്കം">Warriors</a><a href="#s-cinema" data-ml="വെള്ളിത്തിര">Cinephile</a><a href="#s-wild" data-ml="വേട്ട">Apex</a></nav><nav class="chips arts" aria-label="Masterpieces by artist"><span class="arts-l" aria-hidden="true">Masterpieces</span><a href="#s-vangogh" data-ml="വാൻ ഗോഗ്">Van Gogh</a><a href="#s-michelangelo" data-ml="മൈക്കലാഞ്ചലോ">Michelangelo</a><a href="#s-raphael" data-ml="റാഫേൽ">Raphael</a><a href="#s-mucha" data-ml="മുഹ">Mucha</a><a class="set" href="#s-mucha-seasons" data-ml="ഋതുഭേദങ്ങൾ">The Seasons</a><a class="set" href="#s-mucha-posters" data-ml="സുവർണ്ണകാലം">Belle Époque</a><a href="#s-ravivarma" data-ml="രാജാ രവിവർമ്മ">Raja Ravi Varma</a></nav></div>
  <div class="series" id="s-spirits"><h3 class="serif st" data-ml="ഇരുളിന്റെ അധിപർ">Spirits of the Night</h3></div>
  <div class="grid">
-  <article class="card" data-d="chaathan"><img src="img/chaathan.webp?v=20" alt="Chaathan embroidery design" loading="lazy"><div><h3 class="serif">Chaathan</h3><div class="ml">ചാത്തൻ</div></div></article>
+  <article class="card" data-d="chaathan" data-real="chaathan"><img src="img/chaathan.webp?v=20" alt="Chaathan embroidery design" loading="lazy"><div><h3 class="serif">Chaathan</h3><div class="ml">ചാത്തൻ</div></div></article>
   <article class="card" data-d="odiyan"><img src="img/odiyan.webp?v=20" alt="Odiyan embroidery design: a skeleton with a buffalo skull and horns, crouched on a paddy bund under the moon" loading="lazy"><div><h3 class="serif">Odiyan</h3><div class="ml">ഒടിയൻ</div></div></article>
   <article class="card" data-d="yakshi"><img src="img/yakshi.webp?v=20" alt="Yakshi embroidery design" loading="lazy"><div><h3 class="serif">Yakshi</h3><div class="ml">യക്ഷി</div></div></article>
  </div>
@@ -1078,7 +1135,7 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
   const bar = document.createElement("div"); bar.className = "deck-bar";
   const cap = document.createElement("figcaption"); cap.setAttribute("aria-live", "polite");
   cap.className = "sr";   // name read out for screen readers only
-  const note = document.createElement("p"); note.className = "deck-note"; note.textContent = "Digital stitch previews. Real thread has more depth and shine.";
+  const note = document.createElement("p"); note.className = "deck-note"; note.innerHTML = 'Digital stitch previews. <a href="#first">See the first real piece</a>';
   const sb = document.getElementById("snd"); if (sb) bar.appendChild(sb);   // button first: the floating WhatsApp button sits bottom-right on phones
   // back / next: round buttons either side of the pile's controls (swipe right or the left arrow key also goes back)
   const nav = document.createElement("div"); nav.className = "deck-nav";
@@ -1390,8 +1447,7 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
       else {
         f = document.createElement("div"); f.className = "cyl-face"; f.setAttribute("aria-hidden", "true");
         const im = document.createElement("img"); const src = cs[k % n].querySelector("img");
-        im.src = src.getAttribute("src"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.draggable = false; f.appendChild(im);
-      }
+        im.src = src.getAttribute("src"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.draggable = false; f.appendChild(im);      }
       f._slot = k; f._i = k % n; faces.push(f); ring.appendChild(f);
     }
     cs.forEach((c, i) => {
@@ -1666,11 +1722,28 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
   addEventListener("resize", () => { if (view.open) size(); });
   const seriesOf = c => { const el = c.closest(".grid").previousElementSibling; return el && el.classList.contains("series") ? (el.dataset.name || el.querySelector(".st").textContent.trim()) : ""; };
   const key = c => c.querySelector("img").getAttribute("src").replace(/\?.*$/, "").replace(/^.*\//, "");
+  let vRealOn = false, segEl = null;                                             // designs open on the stitch preview; the real piece is one tap away
+  window.kadhaShowReal = () => { vRealOn = true; };                             // the "first piece" section opens straight on the real photo
+  view.addEventListener("close", () => { vRealOn = false; });
+  function vSeg() {                                                              // "Real piece | Stitch preview" switch, made once
+    if (segEl) return segEl;
+    segEl = document.createElement("div"); segEl.className = "v-seg"; segEl.setAttribute("role", "group"); segEl.setAttribute("aria-label", "Show the real piece or the stitch preview");
+    segEl.innerHTML = '<button type="button" data-v="real">Real piece</button><button type="button" data-v="preview">Stitch preview</button>';
+    segEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !card) return; vRealOn = b.dataset.v === "real"; fill(card); });
+    $("v-ml").after(segEl); return segEl;
+  }
   function fill(c) {
     const im = c.querySelector("img");
     ar = (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 0.678; size();
-    vImg.src = im.getAttribute("src"); vImg.alt = im.alt;                       // the small image shows at once
-    const big = new Image(); big.src = "img/zoom/" + key(c).replace(/\.\w+$/, ".webp") + "?v=20";
+    // designs that have been made open on the real photo, with a switch back to the stitch preview
+    const real = c.dataset.real, seg = vSeg();
+    seg.hidden = !real;
+    const showReal = real && vRealOn;
+    seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.v === "real") === !!showReal)));
+    const smallSrc = showReal ? "img/real/" + real + "-real.webp?v=1" : im.getAttribute("src");
+    vImg.src = smallSrc; vImg.alt = showReal ? c.querySelector("h3").textContent.trim() + ", the real embroidered piece" : im.alt;   // the small image shows at once
+    const big = new Image();
+    big.src = showReal ? "img/real/" + real + "-real-zoom.webp?v=1" : "img/zoom/" + (real || key(c).replace(/\.\w+$/, "")) + ".webp?v=20";
     big.onload = () => { if (card === c) vImg.src = big.src; };                  // then the sharp one
     $("v-kicker").textContent = seriesOf(c);
     $("v-name").textContent = c.querySelector("h3").textContent.trim();
@@ -2232,6 +2305,34 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
 document.querySelectorAll("#stories .series > h3.st[data-ml], #stories .series > h4.st[data-ml], #stories .group > h3.gt[data-ml]").forEach(h => {
   const m = document.createElement("span"); m.className = "sml"; m.lang = "ml"; m.textContent = h.dataset.ml; h.after(m);
 });
+</script>
+<script>
+// first real piece: drag across to turn the stitch preview into the real photo. On first sight the real thread wipes in from the right.
+(function () {
+  const cmp = document.getElementById("cmp"); if (!cmp) return;
+  const r = cmp.querySelector(".cmp-r"), still = matchMedia("(prefers-reduced-motion: reduce)");
+  let raf = 0, touched = false;
+  const set = v => { v = Math.max(0, Math.min(100, v)); cmp.style.setProperty("--p", v + "%"); r.value = v; cmp.dataset.side = v > 70 ? "a" : v < 30 ? "b" : ""; };
+  r.addEventListener("input", () => { touched = true; cancelAnimationFrame(raf); set(+r.value); });
+  // the whole picture is the handle: pointer position sets the split directly (the range input stays for keyboards and screen readers)
+  cmp.addEventListener("pointerdown", e => { touched = true; cancelAnimationFrame(raf); const b = cmp.getBoundingClientRect(); set((e.clientX - b.left) / b.width * 100); });
+  function sweep() {                                                         // 100% preview -> settle at 42% (mostly real thread)
+    if (touched) return;
+    if (still.matches) { set(42); return; }
+    const t0 = performance.now(), D = 1600, from = 100, to = 42;
+    const step = t => { if (touched) return; const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); set(from + (to - from) * e); if (k < 1) raf = requestAnimationFrame(step); };
+    set(from); raf = requestAnimationFrame(step);
+  }
+  set(100);
+  if ("IntersectionObserver" in window) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(sweep, 250); } }, { threshold: 0.45 }).observe(cmp);
+  else set(42);
+  const card = document.querySelector('#stories .card[data-real="chaathan"]');
+  const res = document.getElementById("first-res"), open = document.getElementById("first-open");
+  if (res) res.addEventListener("click", () => { if (card && window.kadhaReserve) window.kadhaReserve(card, res); });
+  const openReal = from => { if (!card || !window.kadhaOpen) return; if (window.kadhaShowReal) window.kadhaShowReal(); window.kadhaOpen(card, from); };
+  if (open) open.addEventListener("click", () => openReal(open));
+  document.querySelectorAll(".fdet figure").forEach(f => { f.style.cursor = "zoom-in"; f.addEventListener("click", () => openReal(f)); });
+})();
 </script>
 </body>
 </html>
