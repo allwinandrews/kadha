@@ -26,7 +26,7 @@ a{color:inherit}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
 .serif{font-family:"Cormorant Garamond","Noto Serif Malayalam",Georgia,serif}
 .skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:#000;padding:12px 16px;font:600 14px Inter,sans-serif;text-decoration:none}.skip:focus{top:12px}
-.snd{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:1px solid #3a3734;border-radius:50%;background:rgba(12,11,10,.85);color:var(--mute);cursor:pointer;transition:color .2s,border-color .2s,box-shadow .3s,transform .15s}.snd:hover{color:var(--ink);border-color:var(--ink)}.snd:active{transform:scale(.94)}.snd:focus-visible{outline:2px solid var(--ink);outline-offset:3px}.snd[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}.snd.live{box-shadow:0 0 0 4px rgba(158,24,41,.25)}.snd [hidden]{display:none!important}.snd .on,.snd .off{display:inline-flex;align-items:center}.snd .on{margin-left:-3px}.snd .bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-left:1px}.snd .bars i{display:block;width:2px;height:4px;border-radius:1px;background:currentColor}.snd.live .bars i{animation:snd-eq .8s ease-in-out infinite}.snd.live .bars i:nth-child(2){animation-delay:-.27s}.snd.live .bars i:nth-child(3){animation-delay:-.53s}@keyframes snd-eq{0%,100%{height:3px}50%{height:12px}}@media (prefers-reduced-motion:reduce){.snd.live .bars i{animation:none;height:8px}}.deck-note{margin:0;color:var(--mute);font-size:13px;line-height:1.4;text-align:left;max-width:30ch}
+.snd{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:1px solid #3a3734;border-radius:50%;background:rgba(12,11,10,.85);color:var(--mute);cursor:pointer;transition:color .2s,border-color .2s,box-shadow .3s,transform .15s}@media (hover:hover){.snd:hover{color:var(--ink);border-color:var(--ink)}}.snd:active{transform:scale(.94)}.snd:focus-visible{outline:2px solid var(--ink);outline-offset:3px}.snd[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}.snd.live{box-shadow:0 0 0 4px rgba(158,24,41,.25)}.snd [hidden]{display:none!important}.snd .on,.snd .off{display:inline-flex;align-items:center}.snd .on{margin-left:-3px}.snd .bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-left:1px}.snd .bars i{display:block;width:2px;height:4px;border-radius:1px;background:currentColor}.snd.live .bars i{animation:snd-eq .8s ease-in-out infinite}.snd.live .bars i:nth-child(2){animation-delay:-.27s}.snd.live .bars i:nth-child(3){animation-delay:-.53s}@keyframes snd-eq{0%,100%{height:3px}50%{height:12px}}@media (prefers-reduced-motion:reduce){.snd.live .bars i{animation:none;height:8px}}.deck-note{margin:0;color:var(--mute);font-size:13px;line-height:1.4;text-align:left;max-width:30ch}
 .hdr-r{display:flex;gap:10px;align-items:center}
 header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
@@ -400,7 +400,7 @@ dialog.view.in .v-info{opacity:1;transform:none}
 .cyl-one .cyl-ring>.card{transform:rotate(-2deg)}
 .cyl-ui{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:2px}
 .cyl-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #3a3532;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
-.cyl-btn:hover{border-color:var(--ink)}
+@media (hover:hover){.cyl-btn:hover{border-color:var(--ink)}}
 .cyl-btn:active{transform:scale(.92)}
 .cyl-btn:focus-visible{outline:2px solid var(--flame);outline-offset:3px}
 .cyl-cap{margin:0;min-width:0;flex:0 1 26ch;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -447,7 +447,7 @@ dialog.view.in .v-info{opacity:1;transform:none}
 /* hero pile: back / next buttons, and a light sweep across a card that comes back to the top */
 .deck-nav{display:flex;gap:8px;flex:none}
 .deck-btn{width:44px;height:44px;border-radius:50%;border:1px solid #3a3734;background:rgba(12,11,10,.85);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-color .2s,transform .15s}
-.deck-btn:hover{border-color:var(--ink)}
+@media (hover:hover){.deck-btn:hover{border-color:var(--ink)}}
 .deck-btn:active{transform:scale(.92)}
 .deck-btn:focus-visible{outline:2px solid var(--flame);outline-offset:3px}
 .dcard.shine{overflow:hidden}
@@ -554,6 +554,23 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
 .series .sml,.group .sml{display:block;margin-top:4px;font-size:clamp(15px,1.6vw,18px);font-weight:500;color:color-mix(in srgb,var(--ac,#9a958e) 55%,#9a958e);letter-spacing:.01em}
 .series.sub .sml,.series.set .sml{font-size:14px}
 .v-after{margin:6px 0 0;font-size:13px;font-style:italic;color:var(--mute)}
+/* button states (2026-12-01): muted sound reads as off; the stitching switch is a full round button like the rest */
+.snd[aria-pressed="false"]{color:var(--mute);border-color:#3a3734;background:rgba(12,11,10,.85)}
+.snd[aria-pressed="false"] svg{opacity:.75}
+.snd[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}
+.deck-btn{flex:none}
+.st-btn{color:var(--ink);border-color:rgba(242,61,28,.65);box-shadow:0 0 0 3px rgba(242,61,28,.12)}
+.st-btn .st-thread{transition:opacity .2s}
+.st-btn .st-x{opacity:0;transition:opacity .2s}
+.st-btn.off{color:var(--mute);border-color:#3a3734;box-shadow:none}
+.st-btn.off .st-thread{opacity:.35}
+.st-btn.off .st-x{opacity:1}
+/* drum hint: a quiet pill, clear of the counter, gone once someone has turned a drum */
+.fan-hint{display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;max-width:100%;margin:18px auto 0;padding:8px 14px;border:1px solid #2c2926;border-radius:999px;background:#0d0c0b;color:#a9a39c;font:500 12px Inter,sans-serif;letter-spacing:.02em;text-align:center;transition:opacity .5s,transform .5s,margin .5s,max-height .5s;max-height:60px;overflow:hidden}
+.fan-hint svg{flex:none;color:var(--flame)}
+.fan-hint i{width:3px;height:3px;border-radius:50%;background:#5a554f;flex:none}
+.fan-hint.gone{opacity:0;transform:translateY(-4px);max-height:0;margin-top:0;padding-top:0;padding-bottom:0;border-width:0}
+@media (max-width:420px){.fan-hint{flex-wrap:wrap;gap:4px 10px;border-radius:14px}.fan-hint i{display:none}}
 </style>
 </head>
 <body>
@@ -575,7 +592,7 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
  <figure>
   <img src="img/chaathan.jpg?v=15" alt="Chaathan embroidery design: a red spirit crouching between two fireballs under a full moon">
   <figcaption>Chaathan · stitch preview.</figcaption>
-  <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Turn stitching sound on" title="Stitching sound"><span class="on" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/></svg><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm13.6 3 2.7-2.7-1.3-1.3-2.7 2.7-2.7-2.7-1.3 1.3 2.7 2.7-2.7 2.7 1.3 1.3 2.7-2.7 2.7 2.7 1.3-1.3z"/></svg></span></button>
+  <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Turn stitching sound on" title="Stitching sound"><span class="on" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/></svg><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M2.5 3.5l18 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>
  </figure>
 </div>
 
@@ -1079,7 +1096,7 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
   let stitchOn = !still.matches; try { const v = localStorage.getItem(ST_KEY); if (v) stitchOn = v === "on"; } catch (_) {}
   window.kadhaStitchOn = () => stitchOn;
   const bSt = document.createElement("button"); bSt.type = "button"; bSt.className = "deck-btn st-btn";
-  bSt.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 4 9 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="18.2" cy="4.8" r="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M9 14c-3 1-5 3-4 5s4 1 5-1-1-3-3-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="st-x" d="M4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  bSt.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 4L8.5 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="18.6" cy="5.4" rx="1.6" ry=".8" transform="rotate(-45 18.6 5.4)" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="st-thread" d="M8.5 15.5c-2.4.6-4.6 2-4.2 3.7.4 1.6 3 1.4 4.4.1 1.3-1.2 1-3.1-.9-3.1" fill="none" stroke="#f23d1c" stroke-width="1.6" stroke-linecap="round"/><path class="st-x" d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const stLabel = () => { bSt.setAttribute("aria-pressed", stitchOn ? "true" : "false"); bSt.setAttribute("aria-label", stitchOn ? "Live stitching on. Turn off to see finished designs" : "Live stitching off. Turn on to watch designs sew"); bSt.title = stitchOn ? "Live stitching: on" : "Live stitching: off"; bSt.classList.toggle("off", !stitchOn); };
   stLabel();
   if (sb) sb.after(bSt); else bar.prepend(bSt);
@@ -1392,7 +1409,15 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
     next.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     if (n > 1) ui.append(prev, cap, next); else ui.append(cap);
     stage.after(ui);
-    if (gi === 0 && n > 1) { const h = document.createElement("p"); h.className = "fan-hint"; h.textContent = "Swipe to turn. Tap the front design to open it."; ui.after(h); }
+    if (gi === 0 && n > 1) {
+      const h = document.createElement("p"); h.className = "fan-hint";
+      h.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Swipe to turn</span><i aria-hidden="true"></i><span>Tap the front design to open</span>';
+      ui.after(h);
+      let seenHint = false; try { seenHint = localStorage.getItem("kadhaDrumHint") === "1"; } catch (_) {}
+      if (seenHint) h.classList.add("gone");
+      const done = () => { if (h.classList.contains("gone")) return; h.classList.add("gone"); try { localStorage.setItem("kadhaDrumHint", "1"); } catch (_) {} };
+      stage.addEventListener("pointerup", () => setTimeout(done, 900)); ui.addEventListener("click", () => setTimeout(done, 900));
+    }
     const C = { g, stage, ring, faces, cs, n, S, step: 360 / S, th: 0, target: 0, vel: 0, R: 0, cw: 0, live: false, cap, front: -1, dragging: false, spd: 0, moved: false, capT: 0,
       dir: gi % 2 ? -1 : 1, vis: false, hover: false, pauseUntil: 0, autoing: false,
       cn: cap.querySelector(".cn"), cm: cap.querySelector(".cm"), cnum: cap.querySelector(".cnum"), cprog: cap.querySelector(".cprog>span") };
