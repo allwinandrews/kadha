@@ -1419,17 +1419,14 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
       stage.addEventListener("pointerup", () => setTimeout(done, 900)); ui.addEventListener("click", () => setTimeout(done, 900));
     }
     const C = { g, stage, ring, faces, cs, n, S, step: 360 / S, th: 0, target: 0, vel: 0, R: 0, cw: 0, live: false, cap, front: -1, dragging: false, spd: 0, moved: false, capT: 0,
-      dir: gi % 2 ? -1 : 1, vis: false, hover: false, pauseUntil: 0, autoing: false,
+      dir: -1, gi, vis: false, hover: false, pauseUntil: 0, autoing: false,
       cn: cap.querySelector(".cn"), cm: cap.querySelector(".cm"), cnum: cap.querySelector(".cnum"), cprog: cap.querySelector(".cprog>span") };
     cap.querySelector(".ctot").textContent = " / " + n; if (n < 2) cap.querySelector(".cbar").remove();
     g._cyl = C; cs.forEach(c => c._cyl = C); cyls.push(C);
     prev.addEventListener("click", () => turn(C, -1)); next.addEventListener("click", () => turn(C, 1));
-    // auto-turn pauses while a mouse rests on the drum or it has keyboard focus
-    stage.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { C.hover = true; hold(C, 0); } });
-    stage.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { C.hover = false; hold(C); } });
-    stage.addEventListener("focusin", () => { C.hover = true; hold(C, 0); }); stage.addEventListener("focusout", () => { C.hover = false; hold(C); });
-    ui.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { C.hover = true; hold(C, 0); } });
-    ui.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { C.hover = false; hold(C); } });
+    // auto-turn pauses only while someone is moving through it with the keyboard (focus after a tap or a closed viewer doesn't count)
+    stage.addEventListener("focusin", () => { if (kbNav) { C.hover = true; hold(C, 0); } });
+    stage.addEventListener("focusout", () => { if (C.hover) { C.hover = false; hold(C); } });
     stage.addEventListener("keydown", e => {
       if (e.key === "ArrowRight") { e.preventDefault(); turn(C, 1); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); turn(C, -1); }
@@ -1511,7 +1508,7 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
       const th0 = C.th;
       if (!C.dragging) {
         const d = C.target - C.th;
-        if (Math.abs(d) < 0.15 || still.matches) { C.th = C.target; C.live = false; }
+        if (Math.abs(d) < 0.15 || still.matches) { C.th = C.target; C.live = au; }   // an auto-turning drum never goes to sleep
         else C.th += d * (1 - Math.exp(-dt / 125));
       }
       C.spd = C.spd * 0.7 + (Math.abs(C.th - th0) / dt) * 0.3;
@@ -1525,10 +1522,13 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
   function wake(C) { C.live = true; if (!raf) raf = requestAnimationFrame(loop); }
   // auto-turn: only on screen, never for reduced motion, paused by any interaction and resumed ~4 s after it
   const viewOpenD = () => view.open;
+  var kbNav = false;                                                         // last input was the keyboard (Tab / arrows), not a tap or click
+  addEventListener("keydown", e => { if (e.key === "Tab" || e.key.startsWith("Arrow")) kbNav = true; }, true);
+  addEventListener("pointerdown", () => { kbNav = false; for (const C of cyls) if (C.hover) { C.hover = false; hold(C); } }, true);
   function autoOn(C) { return C.S > 1 && C.vis && !still.matches && !C.dragging && !C.hover && Date.now() > C.pauseUntil && !viewOpenD() && !document.hidden; }
   function hold(C, ms = 4000) { C.pauseUntil = ms ? Date.now() + ms : Infinity; if (!ms) C.pauseUntil = Date.now() + 1e9; else C.pauseUntil = Date.now() + ms; if (C.autoing) { C.autoing = false; C.target = Math.round(C.target / C.step) * C.step; wake(C); } }
   setInterval(() => { for (const C of cyls) if (!C.hover && C.pauseUntil > Date.now() + 5000) C.pauseUntil = Date.now() + 4000; for (const C of cyls) if (autoOn(C)) wake(C); }, 700);
-  if ("IntersectionObserver" in window) { const vio = new IntersectionObserver(es => es.forEach(e => { const C = e.target._cylRef2; if (C) { C.vis = e.isIntersecting; if (C.vis) wake(C); } }), { threshold: 0.25 }); cyls.forEach(C => { C.stage._cylRef2 = C; vio.observe(C.stage); }); }
+  if ("IntersectionObserver" in window) { const vio = new IntersectionObserver(es => es.forEach(e => { const C = e.target._cylRef2; if (C) { const was = C.vis; C.vis = e.isIntersecting; if (C.vis && !was && C.gi % 2) C.pauseUntil = Math.max(C.pauseUntil, Date.now() + 2300); if (C.vis) wake(C); } }), { threshold: 0.25 }); cyls.forEach(C => { C.stage._cylRef2 = C; vio.observe(C.stage); }); }
   function goSlot(C, slot) { hold(C); C.target = -slot * C.step; wake(C); }
   function turn(C, d) { if (C.S < 2) return; hold(C); if (window.KS) KS.swipe(); C.target = Math.round(C.target / C.step) * C.step - d * C.step; wake(C); }
   function spinTo(c) {                                                       // bring this design round to the front (shortest way)
