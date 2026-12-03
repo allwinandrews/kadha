@@ -290,11 +290,11 @@ dialog.view.in .v-info{opacity:1;transform:none}
 .dcard img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
 .dcard.top{width:48%;border-color:#2c2c2c}
 .deck.drag .dcard.top,.dcard.instant{transition:none}
-.dcard canvas.sew{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .6s ease}
+.dcard .sew{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;transition:opacity .6s ease}
 .dcard img{transition:opacity .6s ease}
 .deck .dcard img{opacity:.1}
 .deck .dcard.done img{opacity:1}
-.dcard.sewn canvas.sew{opacity:0}
+.dcard.sewn .sew{opacity:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .deck-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
 .deck-bar figcaption{margin:0}
@@ -335,12 +335,12 @@ dialog.view.in .v-info{opacity:1;transform:none}
 .v-story .ml{font-size:clamp(28px,17cqi,72px);white-space:nowrap;font-weight:600;color:var(--ink);line-height:1.2;padding:0 12px}
 .v-story .en{font:600 11px Inter,sans-serif;letter-spacing:.32em;color:var(--mute);text-transform:uppercase}
 .v-story .ink{width:58%;max-width:220px;height:2px;margin-top:10px;background:repeating-linear-gradient(90deg,var(--flame) 0 9px,transparent 9px 15px)}
-.v-design img,.v-stitch img,.v-stitch canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.v-design img,.v-stitch img,.v-stitch video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
 .v-design .col{opacity:0}
 .mk.on .v-design .col{opacity:1;transition:opacity 1.4s ease 1.3s}
 .v-stitch{background:#0a0a0c}
-.v-stitch canvas{opacity:0}
-.mk.sewing .v-stitch canvas{opacity:1}
+.v-stitch video{opacity:0;pointer-events:none}
+.mk.sewing .v-stitch video{opacity:1}
 .mk.sewing .v-stitch img{opacity:0}
 .v-run{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 50%,#17110f,transparent 70%)}
 .lab{grid-area:1/1;width:150px;padding:14px 10px 12px;background:#efe9df;color:#1d1916;border-radius:3px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 10px 24px rgba(0,0,0,.55);outline:1.5px dashed var(--flame);outline-offset:-7px}
@@ -741,7 +741,7 @@ dialog.view .v-x{z-index:6}
    <div class="mk-t"><button class="mk-h" type="button" aria-expanded="false" aria-controls="mk-d1"><span class="n">02</span><h3 class="serif">The design</h3></button><p id="mk-d1">An original Kadha design, built for thread from the first line.</p></div>
   </article>
   <article class="mk" data-step="stitch">
-   <div class="mk-v v-stitch" aria-hidden="true"><img src="img/chaathan.webp?v=20" alt="" loading="lazy" decoding="async"><canvas></canvas></div>
+   <div class="mk-v v-stitch" aria-hidden="true"><img src="img/chaathan.webp?v=20" alt="" loading="lazy" decoding="async"><video muted playsinline preload="none" disablepictureinpicture><source type="video/webm; codecs=vp9" data-src="sv/chaathan-make.webm?v=1"><source type="video/mp4" data-src="sv/chaathan-make.mp4?v=1"></video></div>
    <div class="mk-t"><button class="mk-h" type="button" aria-expanded="false" aria-controls="mk-d2"><span class="n">03</span><h3 class="serif">The stitch file</h3></button><p id="mk-d2">Every colour, angle and layer planned, stitch by stitch.</p></div>
   </article>
   <article class="mk" data-step="run">
@@ -1195,7 +1195,7 @@ dialog.view .v-x{z-index:6}
     if (!skipSew) sew(order[0]);
   }
 
-  // live stitching: every card in the pile starts unstitched (a faint outline); the top card sews its real stitch file (stitches/NAME.kst) in about 8 s, then shows the finished preview
+  // live stitching: every card in the pile starts unstitched (a faint outline); the top card plays its recorded sewing video (sv/NAME) in about 8 s, then shows the finished preview
   const SEW_MS = 8000, data = new Map();
   let cur = null, raf = 0, adv = 0, due = false, seen = true, hover = false;
   // auto-play: 1 s after a card finishes sewing, the next one is dealt. It waits while the pile is off screen,
@@ -1212,30 +1212,18 @@ dialog.view .v-x{z-index:6}
   deck.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
   deck.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { hover = false; resume(); } });
   const keyOf = c => c.it.src.replace(/\?.*$/, "").replace(/^.*\//, "").replace(/\.\w+$/, "");
+  // each design's sewing is a short pre-recorded video (sv/NAME.webm|mp4): no stitch data is published
+  const SV = "1";
+  function vid(k) {
+    const v = document.createElement("video"); v.className = "sew"; v.muted = v.defaultMuted = true; v.playsInline = true;
+    v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.setAttribute("aria-hidden", "true"); v.disablePictureInPicture = true; v.preload = "auto";
+    for (const [t, e] of [["video/webm; codecs=vp9", "webm"], ["video/mp4", "mp4"]]) { const so = document.createElement("source"); so.type = t; so.src = "sv/" + k + "." + e + "?v=" + SV; v.appendChild(so); }
+    return v;
+  }
   function load(c) {
     const k = keyOf(c);
-    if (!data.has(k)) data.set(k, fetch("stitches/" + k + ".kst?v=18").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(parse).catch(() => null));
+    if (!data.has(k)) data.set(k, vid(k));
     return data.get(k);
-  }
-  function parse(buf) {
-    const v = new DataView(buf); let o = 4;
-    const nc = v.getUint8(o++), cols = [];
-    for (let i = 0; i < nc; i++, o += 3) cols.push(`rgb(${v.getUint8(o)},${v.getUint8(o + 1)},${v.getUint8(o + 2)})`);
-    const n = v.getUint32(o, true); o += 4;
-    const f = [0, 1, 2, 3].map(i => v.getInt16(o + 2 * i, true)); o += 8;
-    // flatten to segments: xs/ys are the stitch end points, from[i] = 1 when the stitch starts at the previous point
-    const xs = new Int16Array(n + 1), ys = new Int16Array(n + 1), col = new Uint8Array(n + 1), cont = new Uint8Array(n + 1);
-    let x = 0, y = 0, ci = 0, k = 0, down = false;
-    while (o < buf.byteLength) {
-      const dx = v.getInt8(o), dy = v.getInt8(o + 1); o += 2;
-      if (dx === -128 && dy === -128) { ci++; down = false; continue; }
-      if (dx === -128) { const ax = v.getInt16(o, true), ay = v.getInt16(o + 2, true); o += 4;
-        if (dy === 0) { x = ax; y = ay; down = false; continue; } x = ax; y = ay; }
-      else { x += dx; y += dy; }
-      xs[k] = x; ys[k] = y; col[k] = ci; cont[k] = down ? 1 : 0; k++; down = true;
-      // the point a pen-up move lands on is the start of the next stitch
-    }
-    return { cols, n: k, f, xs, ys, col, cont };
   }
   function stop() {
     cancelAnimationFrame(raf); raf = 0; clearTimeout(adv); adv = 0; due = false; if (window.KS) KS.sewing(false);
@@ -1247,54 +1235,32 @@ dialog.view .v-x{z-index:6}
     stop(); cur = c;
     if (still.matches || !window.fetch) { c.el.classList.add("done"); return; }
     if (!stitchOn) { c.el.classList.add("done"); clearTimeout(adv); adv = setTimeout(advance, 4000); if (window.KS) KS.sewing(false); return; }   // finished designs only
-    const token = c;
-    load(c).then(d => {
-      if (cur !== token) return;
-      if (!d || !d.n) { c.el.classList.add("done"); return; }          // no stitch file: just show the design
-      const im = c.el.querySelector("img");
-      const cv = document.createElement("canvas"); cv.className = "sew"; cv.setAttribute("aria-hidden", "true");
-      c.el.appendChild(cv); c.cv = cv; c.el.classList.add("sewing");
-      const ctx = cv.getContext("2d");
-      let done = 0, t0 = 0, w = 0, h = 0, s = 1, lastX = 0, lastY = 0;
-      function fit() {
-        const dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth, ch = cv.clientHeight;
-        if (!cw || !ch) return false;
-        if (cw * dpr === w && ch * dpr === h) return true;
-        w = cv.width = Math.round(cw * dpr); h = cv.height = Math.round(ch * dpr);
-        // same framing as the <img> (object-fit: cover of the preview, whose frame is d.f)
-        const iw = im.naturalWidth || 720, ih = im.naturalHeight || Math.round(720 * d.f[3] / d.f[2]);
-        const k = Math.max(w / iw, h / ih), ox = (w - iw * k) / 2, oy = (h - ih * k) / 2, u = iw * k / d.f[2];
-        s = u; ctx.setTransform(u, 0, 0, u, ox - d.f[0] * u, oy - d.f[1] * u);
-        ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(4, 0.9 / u);
-        ctx.clearRect(d.f[0] - 10, d.f[1] - 10, d.f[2] + 20, d.f[3] + 20);
-        draw(0, done); return true;
-      }
-      function draw(a, b) {
-        let i = a;
-        while (i < b) {
-          const ci = d.col[i]; ctx.strokeStyle = d.cols[ci] || "#ccc"; ctx.beginPath();
-          if (!d.cont[i] || i === a) { const p = i > 0 && d.cont[i] ? i - 1 : i; ctx.moveTo(d.xs[p], d.ys[p]); }
-          for (; i < b && d.col[i] === ci; i++) { if (d.cont[i]) ctx.lineTo(d.xs[i], d.ys[i]); else ctx.moveTo(d.xs[i], d.ys[i]); }
-          ctx.stroke();
-        }
-      }
-      function frame(t) {
-        if (cur !== token) return;
-        if (!t0) t0 = t;
-        if (!fit()) { raf = requestAnimationFrame(frame); return; }
-        const p = Math.min(1, (t - t0) / SEW_MS), to = Math.round(d.n * p);
-        if (to > done) { draw(done, to); done = to; }
-        // machine sound only while the sewing card is on screen and nothing covers it
-        if (window.KS) KS.sewing(p < 1 && seen && !document.hidden && !document.querySelector("dialog[open]"));
-        if (p < 1) { raf = requestAnimationFrame(frame); return; }
-        c.el.classList.remove("sewing"); c.el.classList.add("done", "sewn");               // fade the finished preview back in
-        setTimeout(() => { if (c.cv === cv) { cv.remove(); c.cv = null; } c.el.classList.remove("sewn"); }, 700);
-        adv = setTimeout(advance, 1000);
-        raf = 0;
-      }
-      raf = requestAnimationFrame(frame);
-      load(order[1]);                                                                // fetch the next card's file while this one sews
-    });
+    const token = c, v = load(c), k = keyOf(c);
+    data.delete(k);                                                                   // this element now lives in the card
+    let over = false;
+    const fail = () => {                                                              // no video: just show the design
+      if (cur !== token || over) return; over = true; cancelAnimationFrame(raf); raf = 0;
+      v.remove(); if (c.cv === v) c.cv = null; c.el.classList.remove("sewing"); c.el.classList.add("done");
+      if (window.KS) KS.sewing(false); clearTimeout(adv); adv = setTimeout(advance, 4000);
+    };
+    v.lastElementChild.addEventListener("error", fail);
+    try { v.currentTime = 0; } catch (_) {}
+    c.el.appendChild(v); c.cv = v; c.el.classList.add("sewing");
+    const pr = v.play(); if (pr && pr.catch) pr.catch(fail);
+    const tick = () => {
+      if (cur !== token || over) return;
+      // machine sound only while the sewing card is on screen and nothing covers it
+      if (window.KS) KS.sewing(!v.paused && !v.ended && seen && !document.hidden && !document.querySelector("dialog[open]"));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    v.addEventListener("ended", () => {
+      if (cur !== token || over) return; over = true; cancelAnimationFrame(raf); raf = 0; if (window.KS) KS.sewing(false);
+      c.el.classList.remove("sewing"); c.el.classList.add("done", "sewn");               // fade the finished preview back in
+      setTimeout(() => { if (c.cv === v) { v.remove(); c.cv = null; } c.el.classList.remove("sewn"); }, 700);
+      adv = setTimeout(advance, 1000);
+    }, { once: true });
+    if (order[1] && order[1] !== c) load(order[1]);                                  // start fetching the next card's video
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (!cur) sew(order[0]); });
   // Moves read as a real deck: NEXT sends the top card out to the left, then it drops underneath (smaller, dimmer) and
@@ -2044,12 +2010,12 @@ dialog.view .v-x{z-index:6}
 <script>
 // How a Kadha is made: one open card at a time. Desktop: click/Enter opens a card, auto-advances while on screen until
 // the visitor picks one. Phones/tablets: swipe the deck; the card nearest the centre is the open one. Step 3 sews the
-// real Chaathan stitch file (the same one the hero uses, so it is usually cached already).
+// recorded Chaathan sewing video (sv/chaathan-make).
 (() => {
   const root = document.getElementById("make"); if (!root) return;
   const cards = [...root.querySelectorAll(".mk")], dots = [...document.querySelectorAll(".mk-dot")], bar = document.querySelector(".mk-thread");
   const still = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 820px)");
-  let cur = -1, user = false, timer = 0, inView = false, kst = null, sewRaf = 0, sewn = false;
+  let cur = -1, user = false, timer = 0, inView = false, sewRaf = 0, sewn = false;
   root.classList.add("mkjs");
   function set(i, from) {
     if (i === cur || i < 0 || i >= cards.length) return;
@@ -2059,7 +2025,7 @@ dialog.view .v-x{z-index:6}
     bar.style.setProperty("--mkp", i / (cards.length - 1));
     const v = cards[i].querySelector(".mk-v"); cards.forEach(c => c.querySelector(".mk-v").classList.remove("play")); void v.offsetWidth; v.classList.add("play");
     sewn = false;
-    if (cards[i].dataset.step === "stitch") setTimeout(() => sew(cards[i]), narrow.matches ? 0 : 450); else cancelAnimationFrame(sewRaf);
+    if (cards[i].dataset.step === "stitch") setTimeout(() => sew(cards[i]), narrow.matches ? 0 : 450); else { cancelAnimationFrame(sewRaf); const sv = root.querySelector(".v-stitch video"); if (sv) sv.pause(); }
     if (from === "nav" && deck()) centre(still.matches ? "auto" : "smooth");
     schedule();
   }
@@ -2096,55 +2062,19 @@ dialog.view .v-x{z-index:6}
   document.addEventListener("visibilitychange", schedule);
   root.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") clearTimeout(timer); });
   root.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") schedule(); });
-  // step 3: sew the real stitch file
-  function parse(buf) {
-    const v = new DataView(buf); let o = 4; const nc = v.getUint8(o++), cols = [];
-    for (let i = 0; i < nc; i++, o += 3) cols.push(`rgb(${v.getUint8(o)},${v.getUint8(o + 1)},${v.getUint8(o + 2)})`);
-    const n = v.getUint32(o, true); o += 4; const f = [0, 1, 2, 3].map(i => v.getInt16(o + 2 * i, true)); o += 8;
-    const xs = new Int16Array(n + 1), ys = new Int16Array(n + 1), col = new Uint8Array(n + 1), cont = new Uint8Array(n + 1);
-    let x = 0, y = 0, ci = 0, k = 0, down = false;
-    while (o < buf.byteLength) {
-      const dx = v.getInt8(o), dy = v.getInt8(o + 1); o += 2;
-      if (dx === -128 && dy === -128) { ci++; down = false; continue; }
-      if (dx === -128) { const ax = v.getInt16(o, true), ay = v.getInt16(o + 2, true); o += 4; if (dy === 0) { x = ax; y = ay; down = false; continue; } x = ax; y = ay; }
-      else { x += dx; y += dy; }
-      xs[k] = x; ys[k] = y; col[k] = ci; cont[k] = down ? 1 : 0; k++; down = true;
-    }
-    return { cols, n: k, f, xs, ys, col, cont };
-  }
+  // step 3: play the recorded Chaathan sewing video
   function sew(card, instant) {
     if (cards[cur] !== card) return;
-    const cv = card.querySelector("canvas");
-    (kst = kst || fetch("stitches/chaathan.kst?v=18").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(parse).catch(() => null)).then(d => {
-      if (!d || cards[cur] !== card) return;
-      cancelAnimationFrame(sewRaf);
-      const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
-      if (!w || !h) return;
-      cv.width = w; cv.height = h;
-      const ctx = cv.getContext("2d"), [fx, fy, fw, fh] = d.f, u = Math.max(w / fw, h / fh);
-      ctx.setTransform(u, 0, 0, u, (w - fw * u) / 2 - fx * u, (h - fh * u) * 0.22 - fy * u);
-      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(4, 0.9 / u);
-      card.classList.add("sewing");
-      const draw = (a, b) => {
-        let i = a;
-        while (i < b) {
-          const ci = d.col[i]; ctx.strokeStyle = d.cols[ci] || "#ccc"; ctx.beginPath();
-          if (!d.cont[i] || i === a) { const p = i > 0 && d.cont[i] ? i - 1 : i; ctx.moveTo(d.xs[p], d.ys[p]); }
-          for (; i < b && d.col[i] === ci; i++) { if (d.cont[i]) ctx.lineTo(d.xs[i], d.ys[i]); else ctx.moveTo(d.xs[i], d.ys[i]); }
-          ctx.stroke();
-        }
-      };
-      if (still.matches || instant || (window.kadhaStitchOn && !window.kadhaStitchOn())) { draw(0, d.n); sewn = true; return; }
-      let done = 0, t0 = 0; const MS = 4200;
-      const frame = t => {
-        if (cards[cur] !== card) return;
-        if (!t0) t0 = t;
-        const to = Math.round(d.n * Math.min(1, (t - t0) / MS));
-        if (to > done) { draw(done, to); done = to; }
-        if (done < d.n) sewRaf = requestAnimationFrame(frame); else sewn = true;
-      };
-      sewRaf = requestAnimationFrame(frame);
-    });
+    const v = card.querySelector(".v-stitch video"); if (!v) return;
+    if (!v.dataset.ready) { v.querySelectorAll("source").forEach(so => { so.src = so.dataset.src; }); v.dataset.ready = "1"; v.preload = "auto"; v.load(); }
+    card.classList.add("sewing");
+    const end = () => { const go = () => { v.pause(); try { v.currentTime = Math.max(0, (v.duration || 4.2) - 0.05); } catch (_) {} sewn = true; };
+      if (v.readyState >= 1) go(); else v.addEventListener("loadedmetadata", go, { once: true }); };
+    if (still.matches || instant || (window.kadhaStitchOn && !window.kadhaStitchOn())) { end(); return; }
+    if (!v.paused && !v.ended) return;                                               // already sewing (e.g. a resize)
+    v.onended = () => { sewn = true; };
+    try { v.currentTime = 0; } catch (_) {}
+    const pr = v.play(); if (pr && pr.catch) pr.catch(end);
   }
   // layout switch at the breakpoint: the cards morph from accordion to deck (and back) with a view transition where the
   // browser has one, otherwise the new layout appears in one clean frame; the open card and the thread stay as they were
@@ -2174,7 +2104,7 @@ dialog.view .v-x{z-index:6}
   if (narrow.addEventListener) narrow.addEventListener("change", () => applyMode(true));
   document.addEventListener("kadha-stitch", () => { if (cards[cur] && cards[cur].dataset.step === "stitch") sew(cards[cur], !(window.kadhaStitchOn && window.kadhaStitchOn())); });
   // live resize: freeze easing so cards never lag behind the window edge, keep the open card centred in the deck,
-  // and redraw the stitch canvas at its new size once resizing settles
+  // and re-show the stitch video once resizing settles
   let rsT = 0;
   function freeze() { root.classList.add("mk-still"); bar.classList.add("mk-still"); clearTimeout(rsT); rsT = setTimeout(() => { root.classList.remove("mk-still"); bar.classList.remove("mk-still"); }, 180); }
   let lastW = root.clientWidth, rsDone = 0;
