@@ -1739,7 +1739,7 @@ dialog.view .v-x{z-index:6}
     const im = c.querySelector("img");
     ar = (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 0.678; size();
     vImg.src = im.getAttribute("src"); vImg.alt = im.alt;                       // the small image shows at once
-    const big = new Image(); big.src = "img/zoom/" + key(c).replace(/\.\w+$/, ".webp") + "?v=20";
+    const big = new Image(); big.src = "img/zoom/" + key(c).replace(/\.\w+$/, ".webp") + "?v=21";
     big.onload = () => { if (card === c) vImg.src = big.src; };                  // then the sharp one
     $("v-realbtn").hidden = !c.dataset.real;                                      // a made design: "See the real piece" opens the slider + close-ups
     if (window.kadhaRealClose) window.kadhaRealClose();
