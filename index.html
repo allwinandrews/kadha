@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https://docs.google.com; form-action 'none'; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Kadha · Every story, stitched</title>
 <meta name="description" content="Original embroidered designs from every kind of story: folklore, myth, cinema, legends, the wild and art. Rooted in Kerala. Small numbered runs. Enquire on WhatsApp.">
@@ -1124,6 +1124,15 @@ dialog.view .v-x{z-index:6}
   $("dlg-cancel").addEventListener("click", close);
   dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
   dlg.addEventListener("close", () => { if (opener) { const o = opener; setTimeout(() => o.focus(), 0); } });
+  // link for posts: wearkadha.com/#reserve opens the first-run sign-up form; #reserve-yakshi also picks that design
+  function reserveFromHash() {
+    const m = /^#reserve(?:-([a-z0-9-]+))?$/.exec(location.hash);
+    if (!m || dlg.open) return;
+    topic = "firstrun"; pickEl.value = m[1] && cardsById[m[1]] ? m[1] : "";
+    show(null); setMode("form");
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+  }
+  addEventListener("hashchange", reserveFromHash); reserveFromHash();
   $("dlg-send").addEventListener("click", () => {
     const url = "https://wa.me/" + P.join("") + "?text=" + encodeURIComponent(full());
     const w = window.open(url, "_blank", "noopener,noreferrer");
