@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kadha</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/logo.svg">
+<style>html{background:#0c0b0a;color:#f4f1ec;font:16px/1.5 system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center}a{color:inherit}</style>
+<script>
+// Any path that is not a page: find the design it most likely means and open its sign-up form.
+(function () {
+  var KNOWN = {"autumn": "mucha-autumn", "berserker": "viking-berserker", "chaathan": "chaathan", "chandu": "chandu", "creation-of-adam": "creation-of-adam", "damayanti": "rv-damayanti", "dance": "mucha-dance", "defiance": "defiance", "gorilla": "gorilla-bw", "gorilla-bw": "gorilla-bw", "jarl": "viking-warlord", "jatayu": "jatayu", "job": "mucha-job", "kali": "kali", "karnan-napoleon-bhagat-singh": "defiance", "last-smoke": "skeleton", "mucha-autumn": "mucha-autumn", "mucha-dance": "mucha-dance", "mucha-job": "mucha-job", "mucha-spring": "mucha-spring", "mucha-summer": "mucha-summer", "mucha-winter": "mucha-winter", "mucha-zodiac": "mucha-zodiac", "odin": "one-eyed-god", "odiyan": "odiyan", "one-eyed-god": "one-eyed-god", "raphael-st-george": "raphael-st-george", "raphael-st-michael": "raphael-st-michael", "red-sun": "red-sun", "ronin": "ronin", "rv-damayanti": "rv-damayanti", "rv-shakuntala": "rv-shakuntala", "sabre-tooth": "sabretooth", "sabretooth": "sabretooth", "samurai-warlord": "samurai-warlord", "self-portrait": "vangogh-self", "shakuntala": "rv-shakuntala", "shieldmaiden": "shieldmaiden", "shiva": "shiva", "skeleton": "skeleton", "spadikam": "spadikam", "spring": "mucha-spring", "st-george": "raphael-st-george", "st-george-and-the-dragon": "raphael-st-george", "st-michael": "raphael-st-michael", "starry-night": "starry-night", "strike": "the-strike", "summer": "mucha-summer", "sunflowers": "sunflowers", "the-creation-of-adam": "creation-of-adam", "the-starry-night": "starry-night", "the-strike": "the-strike", "unniyarcha": "unniyarcha", "van-gogh-self-portrait": "vangogh-self", "vangogh-self": "vangogh-self", "viking-berserker": "viking-berserker", "viking-warlord": "viking-warlord", "warlord": "samurai-warlord", "winter": "mucha-winter", "wolf": "wolf-bw", "wolf-bw": "wolf-bw", "yakshi": "yakshi", "zodiac": "mucha-zodiac"};
+  var norm = function (t) { return decodeURIComponent(t).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); };
+  var p; try { p = norm(location.pathname.split("/").filter(Boolean)[0] || ""); } catch (e) { p = ""; }
+  var go = function (id) { location.replace(id === "" ? "/#reserve" : id ? "/#reserve-" + id : "/"); };
+  if (!p) return go(null);
+  if (p === "join" || p === "reserve" || p === "signup" || p === "sign-up" || p === "waitlist") return go("");
+  var tries = [p, p.replace(/^the-/, ""), p.replace(/s$/, ""), p.replace(/-+/g, "")];
+  for (var i = 0; i < tries.length; i++) if (KNOWN[tries[i]]) return go(KNOWN[tries[i]]);
+  var flat = {}; for (var k in KNOWN) flat[k.replace(/-/g, "")] = KNOWN[k];
+  if (flat[p.replace(/-/g, "")]) return go(flat[p.replace(/-/g, "")]);
+  // small typos: closest known link within 2 edits (3 for long words)
+  var dist = function (a, b) {
+    var m = [], i, j; for (i = 0; i <= b.length; i++) m[i] = [i];
+    for (j = 0; j <= a.length; j++) m[0][j] = j;
+    for (i = 1; i <= b.length; i++) for (j = 1; j <= a.length; j++)
+      m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (b[i - 1] === a[j - 1] ? 0 : 1));
+    return m[b.length][a.length];
+  };
+  var best = null, bd = 99;
+  for (var key in KNOWN) { var d = dist(p, key); if (d < bd) { bd = d; best = key; } }
+  go(best && bd <= (p.length > 8 ? 3 : 2) ? KNOWN[best] : null);
+})();
+</script>
+</head>
+<body><p><a href="/">Open Kadha</a></p></body>
+</html>
