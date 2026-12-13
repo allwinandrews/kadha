@@ -32,7 +32,7 @@ a{color:inherit}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
 .serif{font-family:"Cormorant Garamond","Noto Serif Malayalam",Georgia,serif}
 .skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:#000;padding:12px 16px;font:600 14px Inter,sans-serif;text-decoration:none}.skip:focus{top:12px}
-.snd{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:1px solid #3a3734;border-radius:50%;background:rgba(12,11,10,.85);color:var(--mute);cursor:pointer;transition:color .2s,border-color .2s,box-shadow .3s,transform .15s}@media (hover:hover){.snd:hover{color:var(--ink);border-color:var(--ink)}}.snd:active{transform:scale(.94)}.snd:focus-visible{outline:2px solid var(--ink);outline-offset:3px}.snd[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}.snd.live{box-shadow:0 0 0 4px rgba(158,24,41,.25)}.snd [hidden]{display:none!important}.snd .on,.snd .off{display:inline-flex;align-items:center}.snd .on{margin-left:-3px}.snd .bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-left:1px}.snd .bars i{display:block;width:2px;height:4px;border-radius:1px;background:currentColor}.snd.live .bars i{animation:snd-eq .8s ease-in-out infinite}.snd.live .bars i:nth-child(2){animation-delay:-.27s}.snd.live .bars i:nth-child(3){animation-delay:-.53s}@keyframes snd-eq{0%,100%{height:3px}50%{height:12px}}@media (prefers-reduced-motion:reduce){.snd.live .bars i{animation:none;height:8px}}.snd-tip{position:absolute;left:0;bottom:calc(100% + 12px);transform:translateY(6px);white-space:nowrap;pointer-events:none;padding:7px 12px;border-radius:99px;background:#f4f1ec;color:#0b0a09;font:600 12px/1 Inter,sans-serif;letter-spacing:.02em;opacity:0;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 8px 24px rgba(0,0,0,.5)}.snd-tip::after{content:"";position:absolute;left:22px;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#f4f1ec}.snd.hint .snd-tip{opacity:1;transform:none}.snd.hint.tuck .snd-tip{opacity:0}.snd.hint{border-color:var(--ink);color:var(--ink);animation:snd-ring 2.4s ease-out infinite}.snd.hint .bars i{animation:snd-eq .8s ease-in-out infinite}.snd.hint .bars i:nth-child(2){animation-delay:-.27s}.snd.hint .bars i:nth-child(3){animation-delay:-.53s}@keyframes snd-ring{0%{box-shadow:0 0 0 0 rgba(242,61,28,.45)}70%,100%{box-shadow:0 0 0 12px rgba(242,61,28,0)}}@media (prefers-reduced-motion:reduce){.snd.hint{animation:none}.snd.hint .bars i{animation:none;height:8px}.snd-tip{transition:opacity .3s}}.deck-note{margin:0;color:var(--mute);font-size:13px;line-height:1.4;text-align:left;max-width:30ch}
+.snd{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:1px solid #3a3734;border-radius:50%;background:rgba(12,11,10,.85);color:var(--mute);cursor:pointer;transition:color .2s,border-color .2s,box-shadow .3s,transform .15s}@media (hover:hover){.snd:hover{color:var(--ink);border-color:var(--ink)}}.snd:active{transform:scale(.94)}.snd:focus-visible{outline:2px solid var(--ink);outline-offset:3px}.snd[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}.snd.live{box-shadow:0 0 0 4px rgba(158,24,41,.25)}.snd [hidden]{display:none!important}.snd .on,.snd .off{display:inline-flex;align-items:center}.snd .on{margin-left:-3px}.snd .bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-left:1px}.snd .bars i{display:block;width:2px;height:4px;border-radius:1px;background:currentColor}.snd .bars.flat i{height:2px;opacity:.6}.snd .off{margin-left:-3px}.snd.live .bars i{animation:snd-eq .8s ease-in-out infinite}.snd.live .bars i:nth-child(2){animation-delay:-.27s}.snd.live .bars i:nth-child(3){animation-delay:-.53s}@keyframes snd-eq{0%,100%{height:3px}50%{height:12px}}@media (prefers-reduced-motion:reduce){.snd.live .bars i{animation:none;height:8px}}.snd-tip{position:absolute;left:0;bottom:calc(100% + 12px);transform:translateY(6px);white-space:nowrap;pointer-events:none;padding:7px 12px;border-radius:99px;background:#f4f1ec;color:#0b0a09;font:600 12px/1 Inter,sans-serif;letter-spacing:.02em;opacity:0;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 8px 24px rgba(0,0,0,.5)}.snd-tip::after{content:"";position:absolute;left:22px;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#f4f1ec}.snd.hint .snd-tip{opacity:1;transform:none}.snd.hint.tuck .snd-tip{opacity:0}.snd.hint{border-color:var(--ink);color:var(--ink);animation:snd-ring 2.4s ease-out infinite}.snd.hint .bars i{animation:snd-eq .8s ease-in-out infinite}.snd.hint .bars i:nth-child(2){animation-delay:-.27s}.snd.hint .bars i:nth-child(3){animation-delay:-.53s}@keyframes snd-ring{0%{box-shadow:0 0 0 0 rgba(242,61,28,.45)}70%,100%{box-shadow:0 0 0 12px rgba(242,61,28,0)}}@media (prefers-reduced-motion:reduce){.snd.hint{animation:none}.snd.hint .bars i{animation:none;height:8px}.snd-tip{transition:opacity .3s}}.deck-note{margin:0;color:var(--mute);font-size:13px;line-height:1.4;text-align:left;max-width:30ch}
 .hdr-r{display:flex;gap:10px;align-items:center}
 header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
@@ -708,7 +708,7 @@ body.rbar-up .fab{transform:scale(.4) translateY(40px);opacity:0;pointer-events:
  <figure>
   <img src="img/chaathan.jpg?v=15" alt="Chaathan embroidery design: a red spirit crouching between two fireballs under a full moon">
   <figcaption>Chaathan · stitch preview.</figcaption>
-  <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Turn stitching sound on" title="Stitching sound"><span class="snd-tip" aria-hidden="true">Tap anywhere for sound</span><span class="on" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/></svg><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M2.5 3.5l18 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>
+  <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Turn on live stitching and sound" title="Live stitching and sound"><span class="snd-tip" aria-hidden="true">Tap anywhere for sound</span><span class="on" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 4L8.5 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="18.6" cy="5.4" rx="1.6" ry=".8" transform="rotate(-45 18.6 5.4)" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8.5 15.5c-2.4.6-4.6 2-4.2 3.7.4 1.6 3 1.4 4.4.1 1.3-1.2 1-3.1-.9-3.1" fill="none" stroke="#f23d1c" stroke-width="1.6" stroke-linecap="round"/></svg><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 4L8.5 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="18.6" cy="5.4" rx="1.6" ry=".8" transform="rotate(-45 18.6 5.4)" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8.5 15.5c-2.4.6-4.6 2-4.2 3.7.4 1.6 3 1.4 4.4.1 1.3-1.2 1-3.1-.9-3.1" fill="none" stroke="currentColor" opacity=".45" stroke-width="1.6" stroke-linecap="round"/></svg><span class="bars flat" aria-hidden="true"><i></i><i></i><i></i></span></span></button>
  </figure>
 </div>
 
@@ -981,12 +981,13 @@ body.rbar-up .fab{transform:scale(.4) translateY(40px);opacity:0;pointer-events:
     loading = fetch("snd/stitch.mp3?v=5").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
       .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej))).then(b => { buf = b; }).catch(() => {});
   }
-  on = true; try { on = localStorage.getItem("kadha-sound2") !== "off"; } catch (_) {}   // on unless the visitor turned it off (plays from their first tap)
+  on = true; try { const v = localStorage.getItem("kadha-live"); if (v) on = v === "on"; else if (matchMedia("(prefers-reduced-motion: reduce)").matches) on = false; } catch (_) {}   // one switch for live stitching + sound: on unless turned off (sound plays from the first tap)
+  window.kadhaLive = () => on;
   const btn = document.getElementById("snd");
   function paint() {
     if (!btn) return;
     btn.setAttribute("aria-pressed", on ? "true" : "false");
-    btn.setAttribute("aria-label", on ? "Turn stitching sound off" : "Turn stitching sound on"); btn.title = on ? "Sound on" : "Sound off";
+    btn.setAttribute("aria-label", on ? "Live stitching and sound on. Turn off to see finished designs" : "Live stitching and sound off. Turn on to watch designs sew"); btn.title = on ? "Live stitching and sound: on" : "Live stitching and sound: off";
     btn.querySelector(".on").toggleAttribute("hidden", !on); btn.querySelector(".off").toggleAttribute("hidden", on);   // SVG has no .hidden property: set the attribute
     if (!on) btn.classList.remove("live");
   }
@@ -1004,7 +1005,7 @@ body.rbar-up .fab{transform:scale(.4) translateY(40px);opacity:0;pointer-events:
   // first-visit hint: sound is on but browsers stay silent until a tap, so point that out once
   let hintT = 0, tapped = false;
   function unhint() { clearTimeout(hintT); if (btn) btn.classList.remove("hint", "tuck"); }
-  if (btn && on) hintT = setTimeout(() => { if (!tapped && on) { btn.classList.add("hint"); tuck(); } }, 1400);
+  if (btn && on) hintT = setTimeout(() => { if (!tapped && on && !(ctx && ctx.state === "running")) { btn.classList.add("hint"); tuck(); } }, 1400);   // only when the browser is still holding sound back
   // hide just the label while the reserve bar sits over it (short screens), so it never pokes out above the bar
   function tuck() {
     if (!btn.classList.contains("hint")) return;
@@ -1014,8 +1015,8 @@ body.rbar-up .fab{transform:scale(.4) translateY(40px);opacity:0;pointer-events:
     btn.classList.toggle("tuck", over); setTimeout(tuck, 400);
   }
   if (btn) btn.addEventListener("click", () => {
-    on = !on; try { localStorage.setItem("kadha-sound2", on ? "on" : "off"); } catch (_) {}
-    paint();
+    on = !on; try { localStorage.setItem("kadha-live", on ? "on" : "off"); } catch (_) {}
+    paint(); unhint(); document.dispatchEvent(new Event("kadha-live"));
     if (on) setTimeout(() => KS.zoomIn(), 30); else KS.sewing(false);
   });
   paint();
@@ -1287,18 +1288,11 @@ body.rbar-up .fab{transform:scale(.4) translateY(40px);opacity:0;pointer-events:
   bar.appendChild(note);   // sound toggle sits right under the stitching pile
   fig.replaceChildren(deck, bar, cap);
 
-  // live stitching on/off (remembered; off by default for reduced motion). Off = finished designs only.
-  const ST_KEY = "kadhaStitch2";                                            // new key: earlier saved "off" choices start fresh (on)
-  let stitchOn = !still.matches; try { const v = localStorage.getItem(ST_KEY); if (v) stitchOn = v === "on"; } catch (_) {}
+  // live stitching follows the single sound + stitching switch (#snd). Off = finished designs only, no sound.
+  let stitchOn = window.kadhaLive ? window.kadhaLive() : !still.matches;
   window.kadhaStitchOn = () => stitchOn;
-  const bSt = document.createElement("button"); bSt.type = "button"; bSt.className = "deck-btn st-btn";
-  bSt.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 4L8.5 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="18.6" cy="5.4" rx="1.6" ry=".8" transform="rotate(-45 18.6 5.4)" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="st-thread" d="M8.5 15.5c-2.4.6-4.6 2-4.2 3.7.4 1.6 3 1.4 4.4.1 1.3-1.2 1-3.1-.9-3.1" fill="none" stroke="#f23d1c" stroke-width="1.6" stroke-linecap="round"/><path class="st-x" d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-  const stLabel = () => { bSt.setAttribute("aria-pressed", stitchOn ? "true" : "false"); bSt.setAttribute("aria-label", stitchOn ? "Live stitching on. Turn off to see finished designs" : "Live stitching off. Turn on to watch designs sew"); bSt.title = stitchOn ? "Live stitching: on" : "Live stitching: off"; bSt.classList.toggle("off", !stitchOn); };
-  stLabel();
-  if (sb) sb.after(bSt); else bar.prepend(bSt);
-  bSt.addEventListener("click", () => {
-    stitchOn = !stitchOn; try { localStorage.setItem(ST_KEY, stitchOn ? "on" : "off"); } catch (_) {}
-    stLabel(); const t = order[0]; stop(); sew(t);                                   // switch straight away: sew now, or show it finished
+  document.addEventListener("kadha-live", () => {
+    stitchOn = window.kadhaLive(); const t = order[0]; stop(); sew(t);   // switch straight away: sew now, or show it finished
     document.dispatchEvent(new Event("kadha-stitch"));
   });
   const loadRest = () => cards.forEach(c => { const im = c.el.querySelector("img"); if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } });
