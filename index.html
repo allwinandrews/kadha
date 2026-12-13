@@ -949,6 +949,37 @@ img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;o
 .deck-bar .viewsw button{min-height:38px;padding:0 12px;font-size:11px}
 @media (max-width:520px){.deck-bar .viewsw button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.deck-bar .viewsw button{padding:0 12px}}
 @media (prefers-reduced-motion:reduce){.hv-go img.dz,.hv-go img.hvi,img.hvi,.viewsw::before,.dcard .sew{transition:none!important}}
+
+/* first run (2026-12-13): the six designs in the first run, shown on the hoodie, right under the hero */
+.first-run .eyebrow{display:flex;align-items:center;gap:8px}
+.first-run .eyebrow s{color:var(--mute);font-weight:500}
+.first-run h2{font-size:clamp(34px,5vw,52px);margin:10px 0 12px}
+.first-run .sub{margin-bottom:28px}
+.fr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (min-width:760px){.fr-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}}
+@media (min-width:1100px){.fr-grid{max-width:900px}}
+.fr{display:flex;flex-direction:column;min-width:0}
+.fr-img{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;
+ background:radial-gradient(70% 55% at 50% 42%,#26221f,#111 70%);aspect-ratio:2/3}
+.fr-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover){.fr-img:hover img{transform:scale(1.035)}}
+.fr-img:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.fr-tag{position:absolute;left:10px;top:10px;font:600 10px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);
+ background:rgba(0,0,0,.55);padding:4px 7px;border-radius:6px}
+.fr-t{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 2px 8px;min-width:0}
+.fr-t h3{font-size:clamp(19px,2.2vw,24px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-t .ml{font-size:13px;color:var(--mute);white-space:nowrap}
+.fr-add{margin-top:auto;width:100%;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);
+ font:600 12px Inter;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease}
+@media (hover:hover){.fr-add:hover{background:var(--ink);color:#111;border-color:var(--ink)}}
+.fr-add:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fr-more{margin:26px 0 0;text-align:center}
+.fr-more a{color:var(--mute);font-size:14px;text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:3px}
+.fr-more a:hover{color:var(--ink)}
+/* tiles rise in one after another the first time the shelf scrolls into view */
+.fr-js .fr{opacity:0;transform:translateY(18px)}
+.fr-js .fr.in{opacity:1;transform:none;transition:opacity .6s ease calc(var(--i) * 70ms),transform .7s cubic-bezier(.2,.7,.2,1) calc(var(--i) * 70ms)}
+@media (prefers-reduced-motion:reduce){.fr-js .fr{opacity:1;transform:none}.fr-img img,.fr-js .fr.in{transition:none}}
 </style>
 </head>
 <body>
@@ -965,7 +996,7 @@ img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;o
  <div>
   <h1 class="serif">Every story, <em>stitched.</em></h1>
   <p class="lead">Kadha means story in Malayalam. We started with the tales we grew up with in Kerala, and we don't stop there: folklore, myth, cinema, legends, the wild, great art, any story worth wearing. Each one becomes bold embroidery on black, in small numbered runs.</p>
-  <div class="hero-cta"><a class="btn" href="#stories">Explore the stories</a><button class="btn wa" type="button" data-topic="general"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3z"/></svg>Enquire on WhatsApp</button></div>
+  <div class="hero-cta"><a class="btn" href="#first">See the first run</a><button class="btn wa" type="button" data-topic="general"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3z"/></svg>Enquire on WhatsApp</button></div>
   <button class="hero-price" type="button" data-topic="firstrun" aria-label="First run £99, then £115. Free to reserve"><i class="rl-dot" aria-hidden="true"></i><b>First run £99</b><s aria-hidden="true">£115</s><span>Free to reserve</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  </div>
  <figure>
@@ -974,6 +1005,21 @@ img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;o
   <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Turn on live stitching and sound" title="Live stitching and sound"><span class="snd-tip" aria-hidden="true">Tap anywhere for sound</span><span class="on" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 4L8.5 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="18.6" cy="5.4" rx="1.6" ry=".8" transform="rotate(-45 18.6 5.4)" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8.5 15.5c-2.4.6-4.6 2-4.2 3.7.4 1.6 3 1.4 4.4.1 1.3-1.2 1-3.1-.9-3.1" fill="none" stroke="#f23d1c" stroke-width="1.6" stroke-linecap="round"/></svg><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 4L8.5 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="18.6" cy="5.4" rx="1.6" ry=".8" transform="rotate(-45 18.6 5.4)" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8.5 15.5c-2.4.6-4.6 2-4.2 3.7.4 1.6 3 1.4 4.4.1 1.3-1.2 1-3.1-.9-3.1" fill="none" stroke="currentColor" opacity=".45" stroke-width="1.6" stroke-linecap="round"/></svg><span class="bars flat" aria-hidden="true"><i></i><i></i><i></i></span></span></button>
  </figure>
 </div>
+
+<section id="first" class="first-run" aria-labelledby="fr-h"><div class="wrap">
+ <p class="eyebrow"><i class="rl-dot" aria-hidden="true"></i>First run · £99 <s>£115</s></p>
+ <h2 class="serif" id="fr-h">The first <em>six.</em></h2>
+ <p class="sub">Six stories go into the first run. Each is a large embroidered patch on the back of a heavyweight hoodie, made to order. Pictures are previews; photos of the finished pieces are coming.</p>
+ <div class="fr-grid">
+  <article class="fr" data-d="yakshi" style="--i:0"><button class="fr-img" type="button" aria-label="Open Yakshi"><img src="img/hv/yakshi-black.webp?v=2" width="600" height="900" loading="lazy" decoding="async" alt="Yakshi patch on the back of a black hoodie (preview)"><span class="fr-tag">Preview</span></button><div class="fr-t"><h3 class="serif">Yakshi</h3><span class="ml">യക്ഷി</span></div><button class="fr-add" type="button" aria-label="Add Yakshi to bag">Add to bag</button></article>
+  <article class="fr" data-d="chaathan" style="--i:1"><button class="fr-img" type="button" aria-label="Open Chaathan"><img src="img/hv/chaathan-grey.webp?v=2" width="600" height="900" loading="lazy" decoding="async" alt="Chaathan patch on the back of a grey hoodie (preview)"><span class="fr-tag">Preview</span></button><div class="fr-t"><h3 class="serif">Chaathan</h3><span class="ml">ചാത്തൻ</span></div><button class="fr-add" type="button" aria-label="Add Chaathan to bag">Add to bag</button></article>
+  <article class="fr" data-d="odiyan" style="--i:2"><button class="fr-img" type="button" aria-label="Open Odiyan"><img src="img/hv/odiyan-orange.webp?v=2" width="600" height="900" loading="lazy" decoding="async" alt="Odiyan patch on the back of a orange hoodie (preview)"><span class="fr-tag">Preview</span></button><div class="fr-t"><h3 class="serif">Odiyan</h3><span class="ml">ഒടിയൻ</span></div><button class="fr-add" type="button" aria-label="Add Odiyan to bag">Add to bag</button></article>
+  <article class="fr" data-d="kali" style="--i:3"><button class="fr-img" type="button" aria-label="Open Kali"><img src="img/hv/kali-black.webp?v=2" width="600" height="900" loading="lazy" decoding="async" alt="Kali patch on the back of a black hoodie (preview)"><span class="fr-tag">Preview</span></button><div class="fr-t"><h3 class="serif">Kali</h3><span class="ml">കാളി</span></div><button class="fr-add" type="button" aria-label="Add Kali to bag">Add to bag</button></article>
+  <article class="fr" data-d="shiva" style="--i:4"><button class="fr-img" type="button" aria-label="Open Shiva"><img src="img/hv/shiva-grey.webp?v=2" width="600" height="900" loading="lazy" decoding="async" alt="Shiva patch on the back of a grey hoodie (preview)"><span class="fr-tag">Preview</span></button><div class="fr-t"><h3 class="serif">Shiva</h3><span class="ml">ശിവൻ</span></div><button class="fr-add" type="button" aria-label="Add Shiva to bag">Add to bag</button></article>
+  <article class="fr" data-d="unniyarcha" style="--i:5"><button class="fr-img" type="button" aria-label="Open Unniyarcha"><img src="img/hv/unniyarcha-orange.webp?v=2" width="600" height="900" loading="lazy" decoding="async" alt="Unniyarcha patch on the back of a orange hoodie (preview)"><span class="fr-tag">Preview</span></button><div class="fr-t"><h3 class="serif">Unniyarcha</h3><span class="ml">ഉണ്ണിയാർച്ച</span></div><button class="fr-add" type="button" aria-label="Add Unniyarcha to bag">Add to bag</button></article>
+ </div>
+ <p class="fr-more"><a href="#stories">More stories, made after the first run <span aria-hidden="true">→</span></a></p>
+</div></section>
 
 <section id="real" class="real" aria-labelledby="real-h"><div class="wrap">
  <div class="rl" id="rl">
@@ -1001,8 +1047,8 @@ img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;o
 </div></section>
 
 <section id="stories"><div class="wrap">
- <h2 class="serif">The stories</h2>
- <p class="sub" data-ml="37 ഡിസൈനുകൾ, പന്ത്രണ്ട് പരമ്പരകളിൽ. എല്ലാം പുറകിൽ വലുതായി തുന്നിയത്. ഇവ പ്രിവ്യൂകളാണ്; ഓരോന്നും തുന്നിക്കഴിയുമ്പോൾ യഥാർത്ഥ ഫോട്ടോകൾ വരും.">37 designs in twelve series, all stitched big on the back. These are stitch previews; real photos replace them as each piece is made.</p>
+ <h2 class="serif">More stories</h2>
+ <p class="sub" data-ml="37 ഡിസൈനുകൾ, പന്ത്രണ്ട് പരമ്പരകളിൽ. എല്ലാം പുറകിൽ വലുതായി തുന്നിയത്. ഇവ പ്രിവ്യൂകളാണ്; ഓരോന്നും തുന്നിക്കഴിയുമ്പോൾ യഥാർത്ഥ ഫോട്ടോകൾ വരും.">These come after the first run. Reserve any you like: the most wanted get made next. All are stitch previews; real photos replace them as each piece is made.</p>
  <div class="viewsw" role="group" aria-label="How to show the designs"><button type="button" data-v="d" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M9 15l2.5-3 2 2 1.5-2 2 3"/></svg><span>Design</span></button><button type="button" data-v="hv" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5c-2 .6-3.3 2.2-3.6 4.5L3 10l1.5 5 2-1v7h11v-7l2 1 1.5-5-2.4-2C18.3 5.7 17 4.1 15 3.5c-.6 1.3-1.7 2-3 2s-2.4-.7-3-2z"/><rect x="9.5" y="10" width="5" height="6.5" rx=".6"/></svg><span>On hoodie</span></button></div>
  <div class="snav" id="snav"><nav class="chips main" aria-label="Series"><a href="#s-spirits" data-ml="ഇരുളിന്റെ അധിപർ">Spirits of the Night</a><a href="#s-gods" data-ml="ദേവരും ഇതിഹാസങ്ങളും">Gods &amp; Epics</a><a href="#s-samurai" data-ml="വാളിന്റെ വഴി">Way of the Blade</a><a href="#s-vikings" data-ml="ഓഡിന്റെ പോരാളികൾ">Vikings</a><a href="#s-art" data-ml="മാസ്റ്റർപീസുകൾ">Masterpieces</a><a href="#s-warriors" data-ml="അങ്കം">Warriors</a><a href="#s-cinema" data-ml="വെള്ളിത്തിര">Cinephile</a><a href="#s-wild" data-ml="വേട്ട">Apex</a></nav><nav class="chips arts" aria-label="Masterpieces by artist"><span class="arts-l" aria-hidden="true">Masterpieces</span><a href="#s-vangogh" data-ml="വാൻ ഗോഗ്">Van Gogh</a><a href="#s-michelangelo" data-ml="മൈക്കലാഞ്ചലോ">Michelangelo</a><a href="#s-raphael" data-ml="റാഫേൽ">Raphael</a><a href="#s-mucha" data-ml="മുഹ">Mucha</a><a class="set" href="#s-mucha-seasons" data-ml="ഋതുഭേദങ്ങൾ">The Seasons</a><a class="set" href="#s-mucha-posters" data-ml="സുവർണ്ണകാലം">Belle Époque</a><a href="#s-ravivarma" data-ml="രാജാ രവിവർമ്മ">Raja Ravi Varma</a></nav></div>
  <div class="series" id="s-spirits"><h3 class="serif st" data-ml="ഇരുളിന്റെ അധിപർ">Spirits of the Night</h3></div>
@@ -1129,7 +1175,7 @@ img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;o
 
 <aside class="rbar" id="rbar" hidden aria-label="Join the first run">
  <svg class="rbar-thread" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="1" x2="100" y2="1"/></svg>
- <img class="rbar-th" src="img/real/chaathan-face.webp?v=1" alt="" width="54" height="54" loading="lazy" decoding="async" data-flip="box">
+ <img class="rbar-th" src="img/real/chaathan-face-th.webp?v=1" alt="" width="54" height="54" loading="lazy" decoding="async" data-flip="box">
  <div class="rbar-t" data-flip><b><i class="rl-dot" aria-hidden="true"></i>First run £99 <s aria-label="then £115">£115</s></b><span>Opening soon. Free to reserve.</span></div>
  <div class="rbar-a" data-flip><button class="btn rbar-go" type="button" id="rbar-go">Reserve a spot</button><button class="rbar-wa" type="button" id="rbar-wa" aria-label="Reserve on WhatsApp"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3z"/></svg></button></div>
  <button class="rbar-x" type="button" id="rbar-x" aria-label="Hide for now" data-flip>&times;</button>
@@ -1559,9 +1605,7 @@ img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;o
     stitchOn = window.kadhaLive(); const t = order[0]; stop(); sew(t);   // switch straight away: sew now, or show it finished
     document.dispatchEvent(new Event("kadha-stitch"));
   });
-  const loadRest = () => cards.forEach(c => { const im = c.el.querySelector("img"); if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } });
-  const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(loadRest);
-  if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });   // cards behind the top six: fetched once the page is in
+  // cards deeper than the top six are faint edges in the pile: they load as they come up (place() below), not all at once
   let order = cards.slice();          // order[0] is the top card
   const rnd = (a, b) => a + Math.random() * (b - a);
   function pose(c) { c.x = rnd(-48, 48); c.y = rnd(-30, 30); c.r = rnd(-14, 14); }
@@ -1810,7 +1854,7 @@ img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;o
       else {
         f = document.createElement("div"); f.className = "cyl-face"; f.setAttribute("aria-hidden", "true");
         const im = document.createElement("img"); const src = cs[k % n].querySelector("img");
-        im.src = src.getAttribute("src"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.draggable = false; f.appendChild(im);      }
+        im.loading = "lazy"; im.src = src.getAttribute("src"); im.alt = ""; im.decoding = "async"; im.draggable = false; f.appendChild(im);      }
       f._slot = k; f._i = k % n; faces.push(f); ring.appendChild(f);
     }
     cs.forEach((c, i) => {
@@ -2537,7 +2581,7 @@ img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;o
     const nm = c.querySelector("h3").textContent.trim(), ml = (c.querySelector(".ml") || {}).textContent || "";
     if (dup) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); } else b.setAttribute("aria-label", "Open " + nm + (seriesName(c) ? ", " + seriesName(c) : ""));
     const ac = accent(c); if (ac) b.style.setProperty("--ac", ac);
-    const im = document.createElement("img"); im.src = c.querySelector("img").getAttribute("src"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.draggable = false;
+    const im = document.createElement("img"); im.loading = "lazy"; im.src = c.querySelector("img").getAttribute("src"); im.alt = ""; im.decoding = "async"; im.draggable = false;
     const lab = document.createElement("span"); lab.className = "fw-lab"; lab.innerHTML = "<b></b><i></i>"; lab.firstChild.textContent = nm; lab.lastChild.textContent = ml;
     b.append(im, lab); return b;
   };
@@ -2614,7 +2658,7 @@ img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;o
       const ac = a.style.getPropertyValue("--ac"); if (ac) t.style.setProperty("--ac", ac);
       const fan = mk("span", "fs-fan"); fan.setAttribute("aria-hidden", "true");
       const pick = group ? [...document.querySelectorAll(".apanel")].map(p => p.querySelector(".card")).filter(Boolean).slice(0, 3) : cardsFor(id).slice(0, 3);
-      pick.slice().reverse().forEach(c => { const im = mk("img"); im.src = thumb(c); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; fan.appendChild(im); });
+      pick.slice().reverse().forEach(c => { const im = mk("img"); im.loading = "lazy"; im.src = thumb(c); im.alt = ""; im.decoding = "async"; fan.appendChild(im); });
       const txt = mk("span", "fs-t"); txt.append(mk("span", "fs-n", (a.querySelector(".lb") || a).textContent.trim()), mk("span", "fs-c", ((a.querySelector(".n") || {}).textContent || "") + " designs"));
       t.append(fan, txt);
       if (!group) { grid.appendChild(t); return; }
@@ -2726,7 +2770,7 @@ document.querySelectorAll("#stories .series > h3.st[data-ml], #stories .series >
   function closePanel(back) { if (pan.hidden || folding) return; morphOut().then(() => { hideNow(); if (back) btn.focus({ preventScroll: true }); }); }
   window.kadhaRealClose = () => hideNow();
   const warm = () => pan.querySelectorAll("img").forEach(im => { im.loading = "eager"; if (im.decode) im.decode().catch(() => {}); });   // ready before it opens: no stall mid-animation
-  if (document.readyState === "complete") setTimeout(warm, 1500); else addEventListener("load", () => setTimeout(warm, 1500), { once: true });
+  { let warmed = false; const mo = new MutationObserver(() => { if (warmed || !view.open) return; warmed = true; mo.disconnect(); setTimeout(warm, 300); }); mo.observe(view, { attributes: true, attributeFilter: ["open"] }); }   // only once someone opens a design
   window.kadhaRealShow = (el, r) => { view.dataset.direct = "1"; openPanel(el, r); document.getElementById("v-x").focus({ preventScroll: true }); };   // just the real piece: one close button                       // straight from the home page
   window.kadhaRealHide = () => fold().then(hideNow);
   btn.addEventListener("click", () => { if (pan.hidden) morphIn(); });
@@ -3148,6 +3192,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
     const f = count() ? $("bg-x") : $("bg-explore"); if (f) f.focus({ preventScroll: true });
   }
   window.kadhaBag = openBag;
+  window.kadhaPick = (id, from, c) => { const r = c && pick.querySelector('input[name="pk-c"][value="' + c + '"]'); if (r) r.checked = true; openPick(id, from); };   // opens on the colour that was showing
   list.addEventListener("click", e => {
     const b = e.target.closest("button[data-a]"); if (!b) return;
     const li = b.closest(".bl"), i = +li.dataset.i, it = items[i]; if (!it) return;
@@ -3319,6 +3364,24 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   // first visit: fetch the hoodie pictures near the screen once the page is idle, so the first switch is instant
   const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => { const c = navigator.connection; if (!(c && c.saveData)) { ensure(); ensured = true; } });
   if (document.readyState === "complete") setTimeout(idle, 1500); else addEventListener("load", () => setTimeout(idle, 1500), { once: true });
+})();
+</script>
+<script>
+// first run shelf: tap the picture to open the design, Add to bag opens the hoodie picker
+(function () {
+  const sec = document.getElementById("first"); if (!sec) return;
+  const card = id => document.querySelector('#stories .card[data-d="' + id + '"]');
+  sec.addEventListener("click", e => {
+    const fr = e.target.closest(".fr"); if (!fr) return;
+    const id = fr.dataset.d;
+    const col = (fr.querySelector(".fr-img img").getAttribute("src").match(/-(black|grey|orange)\./) || [])[1];
+    if (e.target.closest(".fr-add")) { if (window.kadhaPick) window.kadhaPick(id, e.target.closest(".fr-add"), col); return; }
+    if (e.target.closest(".fr-img")) { const c = card(id); if (c && window.kadhaOpen) window.kadhaOpen(c, e.target.closest(".fr-img")); else if (window.kadhaPick) window.kadhaPick(id, fr); }
+  });
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  sec.classList.add("fr-js");
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  sec.querySelectorAll(".fr").forEach(f => io.observe(f));
 })();
 </script>
 </body>
