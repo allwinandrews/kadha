@@ -916,19 +916,23 @@ dialog#bag.out{animation:bg-out .34s cubic-bezier(.4,0,.2,1) forwards}
 :root{--hv-t:translate(-.22%,6.9%) scale(.3532,.3512)}
 .card,.dcard,.cyl-face{isolation:isolate}
 :where(.card){position:relative}   /* zero-specificity: the carousel and fan layouts keep their own absolute positioning */
-.card img.dz,.dcard img.dz,.cyl-face img.dz{position:relative;z-index:1;transform-origin:50% 50%;transition:transform .7s cubic-bezier(.65,0,.25,1) var(--dl,0s),opacity .18s ease var(--dl,0s)}
-img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;display:block;pointer-events:none;opacity:.001;
- background:radial-gradient(70% 55% at 50% 42%,#26221f,#111 70%);transition:opacity .55s ease calc(var(--dl,0s) + .08s)}
+.card img.dz,.dcard img.dz,.cyl-face img.dz{position:relative;z-index:1;transform-origin:50% 50%}
+img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;display:block;pointer-events:none;
+ background:radial-gradient(70% 55% at 50% 42%,#26221f,#111 70%)}
 .card img.hvi{border:0}
-.hv img.hvi{opacity:1;transition-delay:var(--dl,0s)}
-.hv .card img.dz,.hv .dcard img.dz,.hv .cyl-face img.dz{transform:var(--hv-t);opacity:0;transition:transform .7s cubic-bezier(.65,0,.25,1) var(--dl,0s),opacity .3s ease calc(var(--dl,0s) + .5s)}
-.deck .dcard img.hvi{opacity:.001}
-.hv .deck .dcard img.hvi{opacity:.35}
+/* the hoodie waits underneath the design (which covers it completely); switching only moves the design: it shrinks
+   onto the patch and fades, revealing the hoodie. One animated layer per card, transform + opacity only. */
+.hv .card img.dz,.hv .dcard img.dz,.hv .cyl-face img.dz{transform:var(--hv-t);opacity:0}
+/* the morph runs only on what is on screen (.hv-go, set by the script for the length of the switch); the rest swaps */
+.hv-go img.dz{will-change:transform,opacity;transition:transform .7s cubic-bezier(.65,0,.25,1) var(--dl,0s),opacity .2s ease var(--dl,0s)!important}
+.hv .hv-go img.dz{transition:transform .7s cubic-bezier(.65,0,.25,1) var(--dl,0s),opacity .3s ease calc(var(--dl,0s) + .5s)!important}
+.deck .dcard img.hvi{opacity:0}
+.dcard.hv-go img.hvi{transition:opacity .45s ease!important}
+.hv .deck .dcard img.hvi{opacity:.35;transition:opacity .45s ease}
 .hv .deck .dcard.top img.hvi,.hv .deck .dcard.done img.hvi{opacity:1}
 .hv .deck .dcard img.dz{opacity:0}
-.deck .dcard:not(.top) img.dz,.deck .dcard:not(.top) img.hvi{transition:none}   /* only the top card of the pile morphs; the cards under it just swap */
-.dcard .sew{transform-origin:50% 50%;transition:opacity .6s ease,transform .7s cubic-bezier(.65,0,.25,1)}
 .hv .dcard .sew{transform:var(--hv-t);z-index:2}
+.dcard.hv-go .sew{transition:opacity .6s ease,transform .7s cubic-bezier(.65,0,.25,1)}
 /* the switch: a sliding pill */
 .viewsw{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;margin:6px 0 22px;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(12,11,10,.6)}
 .viewsw button{position:relative;z-index:1;min-height:36px;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--mute);font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:color .3s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
@@ -944,7 +948,7 @@ img.hvi{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/3;o
 .deck-bar .deck-note{flex-basis:100%;max-width:none;text-align:center;font-size:12px}
 .deck-bar .viewsw button{min-height:38px;padding:0 12px;font-size:11px}
 @media (max-width:520px){.deck-bar .viewsw button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.deck-bar .viewsw button{padding:0 12px}}
-@media (prefers-reduced-motion:reduce){.card img.dz,.dcard img.dz,.cyl-face img.dz,img.hvi,.viewsw::before,.dcard .sew{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.hv-go img.dz,.hv-go img.hvi,img.hvi,.viewsw::before,.dcard .sew{transition:none!important}}
 </style>
 </head>
 <body>
@@ -3232,54 +3236,73 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
 
 <script>
 // design / on hoodie: one choice for the whole page (the story cards and the stitching pile), remembered per browser.
+// Hoodies always run black, grey, orange: in each series from its first card, and in the pile in the order cards are dealt.
 (function () {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const scopes = [document.getElementById("stories"), document.querySelector(".hero figure")].filter(Boolean);   // the class goes on these two, not the whole page: less to restyle
   const isOn = () => scopes[0] && scopes[0].classList.contains("hv"), apply = v => scopes.forEach(e => e.classList.toggle("hv", v));
-  const V = "1", url = id => "img/hv/" + id + ".webp?v=" + V;
+  const COLS = ["black", "grey", "orange"], V = "2", url = (id, c) => "img/hv/" + id + "-" + c + ".webp?v=" + V;
   let on = false; try { on = localStorage.getItem("kadha-view") === "hv"; } catch (_) {}
   // every place a design is shown: the story cards, the copies on the phone carousels and the stitching pile
   const els = () => [...document.querySelectorAll("#stories .card[data-d], #stories .cyl-face, .deck .dcard")];
   const idOf = el => { if (el.dataset.d) return el.dataset.d; const im = el.querySelector("img:not(.hvi)"); const s = im && (im.getAttribute("src") || im.dataset.src); return s ? s.replace(/[?#].*$/, "").replace(/^.*\//, "").replace(/\.[a-z]+$/i, "") : ""; };
+  function colourOf(el) {
+    if (el.dataset.hc) return el.dataset.hc;
+    if (el.classList.contains("cyl-face") && el._i != null) return COLS[el._i % 3];          // a carousel copy wears its card's colour
+    const g = el.closest(".grid"); if (!g) return COLS[0];
+    const i = [...g.querySelectorAll(".card[data-d]")].indexOf(el);
+    return COLS[Math.max(0, i) % 3];
+  }
+  function paintHoodie(el, c) {                                               // set (or change) the hoodie colour of one card
+    el.dataset.hc = c;
+    const h = el.querySelector("img.hvi"); if (h && h.dataset.c !== c) { h.dataset.c = c; h.src = url(idOf(el), c); }
+  }
+  // the pile is all on screen at once, so lazy loading can't help there: it only gets pictures in hoodie view,
+  // for the top three cards, topped up as cards are dealt
+  const pileNext = () => [...document.querySelectorAll(".deck .dcard")].sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0)).slice(0, 3);
   function ensure() {                                                         // hoodie pictures: added once, the browser loads what's on screen
+    const pile = on ? new Set(pileNext()) : new Set();
     els().forEach(el => {
       if (el.querySelector("img.hvi")) return;
+      if (el.classList.contains("dcard") && !pile.has(el)) return;
       const dz = el.querySelector("img:not(.hvi)"), id = idOf(el); if (!dz || !id) return;
       dz.classList.add("dz");
-      const h = new Image(); h.className = "hvi"; h.alt = ""; h.decoding = "async"; h.setAttribute("aria-hidden", "true");
-      h.loading = "lazy"; h.src = url(id);
+      const c = colourOf(el), h = new Image(); h.className = "hvi"; h.alt = ""; h.decoding = "async"; h.setAttribute("aria-hidden", "true");
+      h.loading = "lazy"; h.dataset.c = c; h.src = url(id, c);
       dz.after(h);                                                            // after the design: code that reads a card's first image still gets the design
     });
   }
+  // the pile deals its cards in page order, so a fixed colour per card gives black, grey, orange as they are dealt
+  [...document.querySelectorAll(".deck .dcard")].forEach((d, i) => { d.dataset.hc = COLS[i % 3]; });
+  const deckEl = document.querySelector(".deck"); let dq = 0;
+  if (deckEl && "MutationObserver" in window) new MutationObserver(() => { if (!on) return; clearTimeout(dq); dq = setTimeout(ensure, 60); }).observe(deckEl, { subtree: true, attributes: true, attributeFilter: ["class"] });
   const inView = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
-  function wave() {                                                           // cards on screen change one after another
-    let n = 0;
-    els().forEach(el => {
-      const d = !still.matches && !el.classList.contains("dcard") && inView(el) ? Math.min(n++, 10) * .055 : 0;
-      el.style.setProperty("--dl", d + "s");
-    });
-  }
   const sws = () => document.querySelectorAll(".viewsw");
   function paint() { sws().forEach(w => w.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.v === "hv") === on)))); }
-  let busy = 0, clr = 0;
+  let busy = 0, clr = 0, going = [];
+  const raf2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   async function set(v, save) {
     if (v === on && isOn() === v) return;
     on = v; paint(); const my = ++busy;
     if (save) { try { localStorage.setItem("kadha-view", v ? "hv" : "d"); } catch (_) {} }
-    if (v) {
-      ensure(); ensured = true;
-      const vis = els().filter(inView).map(el => el.querySelector("img.hvi")).filter(Boolean);
-      vis.forEach(h => { h.loading = "eager"; });
-      const pending = vis.filter(h => !h.complete);
-      if (pending.length) {
-        sws().forEach(w => w.classList.add("busy"));
-        await Promise.race([Promise.all(pending.map(h => h.decode().catch(() => {}))), new Promise(r => setTimeout(r, 900))]);   // don't morph onto an empty frame
-        sws().forEach(w => w.classList.remove("busy"));
-      }
-      if (my !== busy) return;
-    }
-    wave(); apply(v);
-    clearTimeout(clr); clr = setTimeout(() => els().forEach(el => el.style.removeProperty("--dl")), 1500);
+    ensure(); ensured = true;
+    // only what is on screen animates (at most 12 cards, plus the top of the pile); everything else just swaps
+    const vis = els().filter(inView).filter(el => !el.classList.contains("dcard") || el.classList.contains("top")).slice(0, 13);
+    const imgs = vis.map(el => el.querySelector("img.hvi")).filter(Boolean);
+    imgs.forEach(h => { h.loading = "eager"; });
+    const slow = imgs.some(h => !h.complete);
+    if (slow) sws().forEach(w => w.classList.add("busy"));
+    await Promise.race([Promise.all(imgs.map(h => h.decode().catch(() => {}))), new Promise(r => setTimeout(r, 900))]);   // decoded before it moves: no blank frames mid-morph
+    if (slow) sws().forEach(w => w.classList.remove("busy"));
+    if (my !== busy) return;
+    clearTimeout(clr); going.forEach(el => { el.classList.remove("hv-go"); el.style.removeProperty("--dl"); });
+    going = still.matches ? [] : vis;
+    let n = 0;
+    going.forEach(el => { el.style.setProperty("--dl", (el.classList.contains("dcard") ? 0 : Math.min(n++, 10) * .05) + "s"); el.classList.add("hv-go"); });
+    if (going.length) await raf2();                                           // layers are ready a frame before anything moves
+    if (my !== busy) return;
+    apply(v);
+    clr = setTimeout(() => { going.forEach(el => { el.classList.remove("hv-go"); el.style.removeProperty("--dl"); }); going = []; }, 1900);
   }
   // a compact copy of the switch sits under the stitching pile
   const bar = document.querySelector(".deck-bar"), main = document.querySelector("#stories .viewsw");
