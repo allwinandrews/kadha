@@ -697,6 +697,189 @@ dialog.view .v-x{z-index:6}
 .fab{transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
 body.rbar-up .fab{transform:scale(.4) translateY(40px);opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.rl [data-rv],.rbar,.fab{transition:none}.rl [data-rv]{opacity:1;transform:none}.rbar-thread{clip-path:none}.rbar.on .rbar-thread{animation:none}.rl-dot{animation:none}}
+/* bag + hoodie preview (2026-12-13) */
+.hdr-bag{position:relative;display:grid;place-items:center;width:44px;height:44px;border:1px solid #3a3734;border-radius:50%;background:none;color:var(--ink);cursor:pointer;transition:border-color .2s}
+.hdr-bag[hidden]{display:none}
+.hdr-bag.pop{animation:hb-pop .5s cubic-bezier(.2,.8,.2,1)}
+.hdr-bag.bump{animation:hb-bump .45s cubic-bezier(.2,.8,.2,1)}
+.hdr-bag:hover{border-color:var(--ink)}
+.hdr-bag:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.hb-n{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--flame);color:#fff;font:700 11px/19px Inter,sans-serif;text-align:center}
+@keyframes hb-pop{from{opacity:0;transform:scale(.4)}}
+@keyframes hb-bump{40%{transform:scale(1.18)}}
+.kd-ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* hoodie preview */
+.hd{display:block;width:100%;height:100%;overflow:visible}
+.hd .hd-body{fill:var(--hc);stroke:var(--hs);stroke-width:1.4;transition:fill .55s ease,stroke .55s ease}
+.hd .hd-dk{fill:var(--hd);stroke:var(--hs);stroke-width:1.2;transition:fill .55s ease,stroke .55s ease}
+.hd .hd-ln{fill:none;stroke:var(--hl);stroke-width:1.3;stroke-linecap:round;transition:stroke .55s ease}
+.hd .hd-st{fill:none;stroke:var(--flame);stroke-width:1.8;stroke-dasharray:6 4;opacity:0}
+.hd.sew .hd-st{animation:hd-sew 1.2s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes hd-sew{0%{opacity:1;stroke-dashoffset:540}75%{opacity:1}100%{opacity:0;stroke-dashoffset:0}}
+.hd[data-c="black"]{--hc:#1f1e1d;--hd:#171615;--hs:#4d4945;--hl:rgba(255,255,255,.07)}
+.hd[data-c="grey"]{--hc:#8f9195;--hd:#7c7e82;--hs:#606266;--hl:rgba(0,0,0,.16)}
+.hd[data-c="orange"]{--hc:#c65b28;--hd:#ad4e21;--hs:#863a16;--hl:rgba(0,0,0,.18)}
+
+/* shared dialogs */
+dialog.kd{padding:0;border:1px solid #3a3734;border-radius:14px;background:#0d0c0b;color:var(--ink);overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.75)}
+dialog.kd::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+dialog.kd[open]::backdrop{animation:vfade .35s ease}
+dialog.kd.out::backdrop{animation:vfadeout .32s ease forwards}
+.kd-x{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.kd-x:hover{background:#1f1d1b}
+.kd-x:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.kb{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 22px;border:0;border-radius:10px;background:var(--ink);color:#000;font:600 14px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .3s,opacity .2s}
+.kb:hover{transform:translateY(-1px);box-shadow:0 10px 26px -10px rgba(244,241,236,.5)}
+.kb:active{transform:scale(.98)}
+.kb:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.kb.wa{background:var(--wa);color:#04210f}
+.kb.wa:hover{box-shadow:0 10px 26px -10px rgba(37,211,102,.55)}
+.kb .wa-ico{width:20px;height:20px;fill:currentColor;margin:0}
+.kb[disabled]{opacity:.55;cursor:default;transform:none;box-shadow:none}
+.kb.gh{background:none;color:var(--ink);border:1px solid #3a3734}
+
+/* picker */
+dialog#pick{width:min(860px,calc(100vw - 32px));max-width:none;max-height:min(calc(100dvh - 32px),720px)}
+dialog#pick[open]{animation:kd-in .45s cubic-bezier(.2,.8,.2,1)}
+dialog#pick.out{animation:kd-out .3s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes kd-in{from{opacity:0;transform:translateY(22px) scale(.98)}}
+@keyframes kd-out{to{opacity:0;transform:translateY(16px) scale(.98)}}
+.pk{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);max-height:min(calc(100dvh - 32px),720px)}
+.pk-prev{position:relative;display:grid;place-items:center;padding:30px 18px 42px;background:radial-gradient(70% 60% at 50% 42%,#2a2623 0%,#0d0c0b 74%)}
+.pk-svg{width:min(100%,380px);aspect-ratio:440/470}
+.pk-tag{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;color:var(--mute);font:500 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.pk-opts{display:flex;flex-direction:column;gap:18px;padding:34px 30px 28px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.pk-k{color:var(--flame);font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.pk-name{margin:-8px 0 0;font-size:40px;line-height:1.02}
+.pk-ml{margin-top:-14px;color:var(--mute);font-size:17px}
+.pk-spec{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+.pk-f{margin:0;padding:0;border:0;min-width:0}
+.pk-f legend{padding:0;margin-bottom:10px;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.pk-f legend span{margin-left:6px;color:var(--mute);font-weight:500;letter-spacing:.02em;text-transform:none;font-size:13px}
+.pk-ch{display:flex;flex-wrap:wrap;gap:10px}
+.pk-ch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.pk-sw{gap:14px;padding-left:4px}
+.pk-sw label{position:relative;display:block;width:40px;height:40px;border-radius:50%;cursor:pointer;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.pk-sw label::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid transparent;transition:border-color .25s}
+.pk-sw input:checked+label::after{border-color:var(--ink)}
+.pk-sw input:focus-visible+label::after{border-color:var(--flame)}
+.pk-sw label:hover{transform:scale(1.07)}
+.pk-sz label{display:grid;place-items:center;min-width:52px;height:44px;padding:0 12px;border:1px solid #3a3734;border-radius:10px;cursor:pointer;font:600 14px Inter,sans-serif;color:var(--ink);transition:border-color .2s,background .2s,color .2s}
+.pk-sz label:hover{border-color:var(--mute)}
+.pk-sz input:checked+label{background:var(--ink);border-color:var(--ink);color:#000}
+.pk-sz input:focus-visible+label{outline:2px solid var(--flame);outline-offset:2px}
+.pk-f.bad .pk-sz label{border-color:var(--flame)}
+.pk-f.bad{animation:pk-shake .4s}
+@keyframes pk-shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.pk-note{margin:8px 0 0;color:var(--mute);font-size:13px}
+.pk-note.bad{color:#ff8a73}
+.pk-act{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin-top:auto;padding-top:6px}
+.pk-pr{display:flex;flex-direction:column;line-height:1.1;flex:none}
+.pk-pr b{font:600 30px/1 "Cormorant Garamond",Georgia,serif}
+.pk-pr s{margin-left:6px;color:var(--mute);font:500 14px Inter,sans-serif}
+.pk-pr span{margin-top:5px;color:var(--mute);font-size:12px}
+.pk-act .kb{flex:1 1 auto}
+.pk-done{flex:1 0 100%;display:flex;align-items:center;gap:10px;margin:0;max-height:0;overflow:hidden;color:var(--mute);font-size:14px;opacity:0;transform:translateY(6px);transition:max-height .45s cubic-bezier(.2,.8,.2,1),margin .45s cubic-bezier(.2,.8,.2,1),opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.pk-done.on{max-height:40px;margin-bottom:12px;opacity:1;transform:none;pointer-events:auto}
+.pk-done i{width:20px;height:20px;border-radius:50%;background:var(--wa);display:grid;place-items:center;flex:none}
+.pk-done i::after{content:"";width:8px;height:4px;border:2px solid #04210f;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.pk-done button{background:none;border:0;padding:0;color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:underline;text-decoration-color:var(--flame);text-underline-offset:4px;cursor:pointer}
+.kd-fly{position:fixed;z-index:20;pointer-events:none;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.6);object-fit:cover;margin:0}
+
+/* bag */
+dialog#bag{width:min(460px,100vw);max-width:none;height:100dvh;max-height:none;margin:0 0 0 auto;border-radius:16px 0 0 16px;border-width:0 0 0 1px}
+dialog#bag[open]{display:flex;animation:bg-in .5s cubic-bezier(.2,.8,.2,1)}
+dialog#bag.out{animation:bg-out .34s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes bg-in{from{transform:translateX(100%)}}
+@keyframes bg-out{to{transform:translateX(100%)}}
+.bg{position:relative;display:flex;flex-direction:column;width:100%;min-height:0}
+.bg-top{display:flex;align-items:baseline;gap:10px;padding:22px 70px 16px 24px;border-bottom:1px solid var(--line)}
+.bg-top h3{margin:0;font-size:30px}
+.bg-top span{color:var(--mute);font-size:14px}
+.bg-top .kd-x{top:14px;right:14px}
+.bg-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.bg-list{list-style:none;margin:0;padding:6px 24px}
+.bl{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:8px 14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.bl:last-child{border-bottom:0}
+.bl-th{grid-row:1/3;width:78px;height:84px;border-radius:10px;background:radial-gradient(70% 60% at 50% 42%,#2a2623,#141312);padding:4px}
+.bl-n{min-width:0}
+.bl-n b{display:block;font:600 21px/1.1 "Cormorant Garamond",Georgia,serif}
+.bl-n span{display:block;margin-top:2px;color:var(--mute);font-size:13px}
+.bl-p{text-align:right;font:600 16px Inter,sans-serif}
+.bl-x{display:block;margin:6px 0 0 auto;background:none;border:0;padding:4px 0;color:var(--mute);font:500 12px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bl-x:hover{color:var(--ink)}
+.bl-o{grid-column:2/4;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bl-o select{appearance:none;-webkit-appearance:none;min-height:36px;padding:0 28px 0 12px;border:1px solid #3a3734;border-radius:8px;background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m7 10 5 5 5-5' fill='none' stroke='%239a958e' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center/14px;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.bl-o select:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.bl-q{display:inline-flex;align-items:center;margin-left:auto;border:1px solid #3a3734;border-radius:8px}
+.bl-q button{width:34px;height:34px;border:0;background:none;color:var(--ink);font-size:18px;cursor:pointer}
+.bl-q button[disabled]{color:#4a4642;cursor:default}
+.bl-q output{min-width:22px;text-align:center;font:600 14px Inter,sans-serif}
+.bl.gone{animation:bl-gone .36s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes bl-gone{to{opacity:0;transform:translateX(28px)}}
+.bg-undo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 24px 0;padding:10px 14px;border-radius:10px;background:#1a1816;font-size:14px;color:var(--mute)}
+.bg-undo[hidden]{display:none}
+.bg-undo button{background:none;border:0;color:var(--ink);font:600 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.bg-empty{padding:56px 24px;text-align:center;color:var(--mute)}
+.bg-empty[hidden]{display:none}
+.bg-empty .serif{display:block;margin-bottom:8px;color:var(--ink);font-size:28px}
+.bg-empty .kb{margin-top:20px}
+.bg-foot{display:flex;flex-direction:column;gap:12px;padding:18px 24px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0d0c0b}
+.bg-foot[hidden]{display:none}
+.bg-sum{display:flex;align-items:baseline;justify-content:space-between}
+.bg-sum span{color:var(--mute);font-size:14px}
+.bg-sum b{font:600 32px/1 "Cormorant Garamond",Georgia,serif}
+.bg-fine{margin:-4px 0 0;color:var(--mute);font-size:12.5px;line-height:1.5}
+.bg-in{display:flex;flex-direction:column;gap:6px}
+.bg-in label{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.bg-in label span{opacity:.75;text-transform:none;letter-spacing:0;font-weight:500}
+.bg-in input{min-height:44px;padding:10px 12px;border:1px solid #3a3734;border-radius:8px;background:#000;color:var(--ink);font:16px Inter,sans-serif}
+.bg-in input:focus{outline:2px solid var(--ink);outline-offset:1px}
+.bg-in input[aria-invalid="true"]{border-color:var(--flame)}
+.bg-link{align-self:center;background:none;border:0;padding:4px;color:var(--mute);font:500 14px Inter,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.bg-link:hover{color:var(--ink)}
+.bg-wa,.bg-fm{display:flex;flex-direction:column;gap:12px}
+.bg-fm[hidden],.bg-wa[hidden],.bg-sent[hidden]{display:none}
+.bg-ok{display:flex;gap:10px;align-items:flex-start;color:var(--mute);font-size:13px;line-height:1.45;cursor:pointer}
+.bg-ok input{margin-top:2px;width:18px;height:18px;accent-color:var(--flame);flex:none}
+.bg-err{margin:0;color:#ff8a73;font-size:13px}
+.bg-err[hidden]{display:none}
+.bg-row{display:flex;gap:10px}
+.bg-row .kb{flex:1 1 auto}
+.bg-row .kb.gh{flex:0 0 auto}
+.bg-sent{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0 4px;text-align:center}
+.bg-sent .serif{font-size:28px}
+.bg-sent p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+.bg-sent .bg-row{width:100%;margin-top:6px}
+.bg-tick{width:54px;height:54px;border-radius:50%;background:rgba(37,211,102,.12);display:grid;place-items:center}
+.bg-tick svg{width:28px;height:28px;stroke:var(--wa);stroke-width:2.4;fill:none;stroke-dasharray:30;stroke-dashoffset:30;animation:bg-tick .6s .1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes bg-tick{to{stroke-dashoffset:0}}
+
+/* viewer: Add to bag */
+.v-res.v-add{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:16px;padding:14px 18px;border-radius:10px;background:var(--ink);color:#000;text-decoration:none;font:600 14px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.v-res.v-add:hover{transform:translateY(-1px);box-shadow:0 10px 26px -10px rgba(244,241,236,.5)}
+.v-res.v-add small{display:block;color:#4a4642;font:500 12px Inter,sans-serif;letter-spacing:0;text-transform:none;text-align:right}
+
+@media (max-width:760px){
+ dialog#pick{width:100vw;max-height:94dvh;margin:auto 0 0;border-radius:18px 18px 0 0;border-width:1px 0 0}
+ dialog#pick[open]{animation:sheet .45s cubic-bezier(.2,.8,.2,1)}
+ dialog#pick.out{animation:sheet-out .3s cubic-bezier(.4,0,.2,1) forwards}
+ .pk{grid-template-columns:1fr;overflow-y:auto;overscroll-behavior:contain;max-height:94dvh}
+ .pk-prev{padding:16px 18px 34px}
+ .pk-svg{width:min(72vw,290px)}
+ .pk-opts{padding:4px 20px 0;overflow:visible;gap:16px}
+ .pk-name{font-size:34px}
+ .pk-act{position:sticky;bottom:0;margin:0 -20px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(13,12,11,0),#0d0c0b 26%)}
+ dialog#bag{width:100vw;height:auto;max-height:92dvh;margin:auto 0 0;border-radius:18px 18px 0 0;border-width:1px 0 0}
+ dialog#bag[open]{animation:sheet .48s cubic-bezier(.2,.8,.2,1)}
+ dialog#bag.out{animation:sheet-out .32s cubic-bezier(.4,0,.2,1) forwards}
+ .bg-top{padding:18px 66px 14px 18px}.bg-list{padding:4px 18px}.bg-foot{padding:16px 18px calc(16px + env(safe-area-inset-bottom))}.bg-undo{margin:10px 18px 0}
+ .bl{grid-template-columns:66px minmax(0,1fr) auto}.bl-th{width:66px;height:72px}
+ .v-res.v-add{padding:13px 16px}
+}
+@keyframes sheet-out{to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){dialog#bag[open],dialog#bag.out,dialog#pick[open],dialog#pick.out,.hdr-bag.pop,.hdr-bag.bump,.bl.gone,.pk-f.bad{animation:none}.hd .hd-st{display:none}.hd .hd-body,.hd .hd-dk{transition:none}}
 </style>
 </head>
 <body>
@@ -1767,6 +1950,7 @@ body.rbar-up .fab{transform:scale(.4) translateY(40px);opacity:0;pointer-events:
   // other parts of the page (the footer wall) open a design from their own tile; the drum behind turns to it too
   window.kadhaOpen = (c, from, real) => { const C = c && c._cyl; if (!C || busy || view.open) return; if (!real) spinTo(c); open(C.cs, C.cs.indexOf(c), from, real); };
   window.kadhaClose = () => close();
+  window.kadhaCurrent = () => (view.open ? card : null);
   // Masterpieces artist tabs: the current reel spins away and fades, the next artist's reel spins in and settles;
   // the underline slides to the new tab and the section eases to its new height. Sticky-bar artist links open the tab.
   if (TAB) {
@@ -2538,5 +2722,327 @@ document.querySelectorAll("#stories .series > h3.st[data-ml], #stories .series >
   document.addEventListener("kadha-signed", () => { gone = true; down(); });
 })();
 </script>
+
+<dialog id="pick" class="kd" aria-labelledby="pk-name">
+ <div class="pk">
+  <button class="kd-x" type="button" id="pk-x" aria-label="Close">&times;</button>
+  <div class="pk-prev"><div class="pk-svg" id="pk-svg"></div><span class="pk-tag">Preview &middot; real photos as each piece is made</span></div>
+  <div class="pk-opts">
+   <div class="pk-k" id="pk-k"></div>
+   <h3 class="serif pk-name" id="pk-name"></h3>
+   <div class="pk-ml" id="pk-ml" lang="ml"></div>
+   <p class="pk-spec">A 10 &times; 15 in embroidered patch on the back of a heavyweight hoodie. It fixes on with press studs, so it comes off for washing.</p>
+   <fieldset class="pk-f"><legend>Hoodie <span id="pk-cn">Black</span></legend>
+    <div class="pk-ch pk-sw">
+     <input type="radio" name="pk-c" id="pk-c-black" value="black" checked><label for="pk-c-black" style="--sw:#1f1e1d" title="Black"><span class="sr">Black</span></label>
+     <input type="radio" name="pk-c" id="pk-c-grey" value="grey"><label for="pk-c-grey" style="--sw:#8f9195" title="Grey"><span class="sr">Grey</span></label>
+     <input type="radio" name="pk-c" id="pk-c-orange" value="orange"><label for="pk-c-orange" style="--sw:#c65b28" title="Orange"><span class="sr">Orange</span></label>
+    </div>
+   </fieldset>
+   <fieldset class="pk-f" id="pk-szf"><legend>Size</legend>
+    <div class="pk-ch pk-sz">
+     <input type="radio" name="pk-s" id="pk-s-S" value="S"><label for="pk-s-S">S</label>
+     <input type="radio" name="pk-s" id="pk-s-M" value="M"><label for="pk-s-M">M</label>
+     <input type="radio" name="pk-s" id="pk-s-L" value="L"><label for="pk-s-L">L</label>
+     <input type="radio" name="pk-s" id="pk-s-XL" value="XL"><label for="pk-s-XL">XL</label>
+     <input type="radio" name="pk-s" id="pk-s-XXL" value="XXL"><label for="pk-s-XXL">XXL</label>
+    </div>
+    <p class="pk-note" id="pk-note">Boxy, roomy fit. Between sizes? Go one down.</p>
+   </fieldset>
+   <div class="pk-act">
+    <p class="pk-done" id="pk-done" role="status"><i aria-hidden="true"></i><span id="pk-done-t">Added to your bag.</span><button type="button" id="pk-view">View bag</button></p>
+    <div class="pk-pr"><div><b>&pound;99</b><s>&pound;115</s></div><span>First-run price</span></div>
+    <button class="kb" type="button" id="pk-add">Add to bag</button>
+   </div>
+  </div>
+ </div>
+</dialog>
+
+<dialog id="bag" class="kd" aria-labelledby="bg-h">
+ <div class="bg">
+  <div class="bg-top"><h3 class="serif" id="bg-h">Your bag</h3><span id="bg-n"></span><button class="kd-x" type="button" id="bg-x" aria-label="Close">&times;</button></div>
+  <div class="bg-body">
+   <div class="bg-undo" id="bg-undo" hidden><span id="bg-undo-t"></span><button type="button" id="bg-undo-b">Undo</button></div>
+   <ul class="bg-list" id="bg-list"></ul>
+   <div class="bg-empty" id="bg-empty" hidden><span class="serif">Your bag is empty.</span>Pick a story, choose a hoodie colour and size, and add it here.<br><button class="kb gh" type="button" id="bg-explore">Explore the stories</button></div>
+  </div>
+  <div class="bg-foot" id="bg-foot">
+   <div class="bg-sum"><span id="bg-cnt"></span><b id="bg-tot"></b></div>
+   <p class="bg-fine">First-run price &pound;99 each, then &pound;115. No payment now: we confirm your order and delivery on WhatsApp first. We ship to the UK, Europe and the Gulf.</p>
+   <div class="bg-wa" id="bg-wa">
+    <div class="bg-in"><label for="bg-country">Delivering to</label><input id="bg-country" autocomplete="country-name" maxlength="60" placeholder="Country"></div>
+    <button class="kb wa" type="button" id="bg-send"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3z"/></svg>Send on WhatsApp</button>
+    <button class="bg-link" type="button" id="bg-useform">Use a form instead</button>
+   </div>
+   <form class="bg-fm" id="bg-fm" hidden novalidate>
+    <div class="bg-in"><label for="bg-name">Name</label><input id="bg-name" autocomplete="name" maxlength="80"></div>
+    <div class="bg-in"><label for="bg-contact">Instagram or email</label><input id="bg-contact" autocomplete="email" maxlength="120" placeholder="@yourname or you@email.com"></div>
+    <div class="bg-in"><label for="bg-wanum">WhatsApp number <span>(optional)</span></label><input id="bg-wanum" type="tel" autocomplete="tel" maxlength="24"></div>
+    <div class="bg-in"><label for="bg-country2">Delivering to</label><input id="bg-country2" autocomplete="country-name" maxlength="60" placeholder="Country"></div>
+    <label class="bg-ok"><input type="checkbox" id="bg-okb"><span>Message me about this order. We only use your details for Kadha orders and drops.</span></label>
+    <p class="bg-err" id="bg-err" role="alert" hidden></p>
+    <div class="bg-row"><button class="kb gh" type="button" id="bg-back">Back</button><button class="kb" type="submit" id="bg-fsend">Send reservation</button></div>
+   </form>
+   <div class="bg-sent" id="bg-sent" hidden>
+    <div class="bg-tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <span class="serif" id="bg-sent-h">Sent.</span>
+    <p id="bg-sent-p">We'll reply on WhatsApp to confirm your order. No payment until then.</p>
+    <div class="bg-row"><button class="kb gh" type="button" id="bg-keep">Keep the bag</button><button class="kb" type="button" id="bg-clear">Empty the bag</button></div>
+   </div>
+  </div>
+ </div>
+</dialog>
+
+<script>
+// bag (2026-12-13): choose a hoodie colour and size for any design, keep picks in a bag on this device, and send the
+// whole bag as ONE WhatsApp message or ONE Google Form entry. No payment on the site. The preview is a drawn hoodie
+// (not a photo) with the design as Godarc's 10 x 15 in patch on the back, at true scale for a size L.
+(function () {
+  const $ = id => document.getElementById(id);
+  const pick = $("pick"), bag = $("bag"); if (!pick || !bag || !pick.showModal) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const PRICE = 99, MAXQ = 5, KEY = "kadha-bag";
+  const COLS = { black: "Black", grey: "Grey", orange: "Orange" }, SIZES = ["S", "M", "L", "XL", "XXL"];
+  const P = ["44", "7407", "488", "379"];                                       // assembled only on send, as elsewhere
+  const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdOGmMlaVemcqAKx_nl_bbwJtENNMAmkAsTkM4a1lbekrot9w/formResponse";
+  const F = { name: "entry.2006948369", contact: "entry.1833199942", wa: "entry.1268813428", design: "entry.1698989699",
+              size: "entry.1464984500", country: "entry.1148273827", consent: "entry.1179035966" };
+  const clean = t => String(t || "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, 500);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // designs on the page
+  const D = {};
+  document.querySelectorAll("#stories .card[data-d]").forEach(c => {
+    const id = c.dataset.d; if (!id || D[id]) return;
+    const h = c.querySelector("h3"), ml = c.querySelector(".ml"), im = c.querySelector("img");
+    const g = c.closest(".grid"), s = g && g.previousElementSibling;
+    const series = s && s.classList.contains("series") ? (s.dataset.name || (s.querySelector(".st") ? s.querySelector(".st").textContent : "")).trim() : "";
+    D[id] = { id, name: h ? h.textContent.trim() : id, ml: ml ? ml.textContent.trim() : "", src: im ? im.getAttribute("src") : "", series };
+  });
+
+  // the drawn hoodie (back view): body, drop-shoulder sleeves, cuffs, hem band, the hood lying down, and the patch
+  let uid = 0;
+  function hoodie(col, src) {
+    const u = "hd" + (++uid), X = 170, Y = 172, W = 100, H = 150;              // 10 x 15 in at 10 px per inch
+    const stud = (x, y) => `<circle cx="${x}" cy="${y}" r="2.7" fill="#d8d2c8" stroke="#5f5a55" stroke-width=".8"/>`;
+    return `<svg class="hd" data-c="${col}" viewBox="0 0 440 470" aria-hidden="true" focusable="false">
+<defs><linearGradient id="${u}s" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<linearGradient id="${u}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+<clipPath id="${u}p"><rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="4"/></clipPath></defs>
+<ellipse cx="220" cy="452" rx="160" ry="11" fill="#000" opacity=".4"/>
+<path class="hd-body" d="M106 82 L70 100 C52 160 42 236 38 318 L80 324 C88 256 96 200 106 158 Z"/>
+<path class="hd-body" d="M334 82 L370 100 C388 160 398 236 402 318 L360 324 C352 256 344 200 334 158 Z"/>
+<path class="hd-dk" d="M38 318 L80 324 L78 352 L36 347 Z"/><path class="hd-dk" d="M402 318 L360 324 L362 352 L404 347 Z"/>
+<path class="hd-ln" d="M58 206 C68 214 78 218 90 218"/><path class="hd-ln" d="M382 206 C372 214 362 218 350 218"/>
+<path class="hd-ln" d="M48 262 C58 268 70 271 84 270"/><path class="hd-ln" d="M392 262 C382 268 370 271 356 270"/>
+<path class="hd-body" d="M152 60 C130 62 116 70 106 80 L104 372 L336 372 L334 80 C324 70 310 62 288 60 Z"/>
+<path d="M106 80 L104 372 L336 372 L334 80 Z" fill="url(#${u}s)"/>
+<path class="hd-dk" d="M104 368 H336 V398 C336 402 333 404 329 404 H111 C107 404 104 402 104 398 Z"/>
+<path class="hd-ln" d="M106 82 L104 368"/><path class="hd-ln" d="M334 82 L336 368"/>
+<path class="hd-body" d="M152 62 C148 24 292 24 288 62 C298 94 290 124 274 138 C250 156 190 156 166 138 C150 124 142 94 152 62 Z"/>
+<path class="hd-ln" d="M220 30 C222 72 222 112 220 152"/>
+<path d="M152 62 C148 24 292 24 288 62 C298 94 290 124 274 138 C250 156 190 156 166 138 C150 124 142 94 152 62 Z" fill="url(#${u}v)"/>
+<rect x="${X - 4}" y="${Y - 4}" width="${W + 8}" height="${H + 8}" rx="7" fill="#0b0b0b" stroke="rgba(255,255,255,.14)"/>
+<image href="${esc(src)}" x="${X}" y="${Y}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${u}p)"/>
+${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X + W - 5, Y + H - 5)}
+<rect class="hd-st" x="${X - 9}" y="${Y - 9}" width="${W + 18}" height="${H + 18}" rx="10"/>
+<path d="M106 80 L104 372 L336 372 L334 80 Z" fill="url(#${u}v)" opacity=".7"/>
+</svg>`;
+  }
+  function sew(svg) { if (!svg || still.matches) return; svg.classList.remove("sew"); void svg.getBoundingClientRect(); svg.classList.add("sew"); }
+
+  // the bag, kept on this device
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(KEY) || "[]").filter(it => D[it.id] && COLS[it.c] && SIZES.includes(it.s)).map(it => ({ id: it.id, c: it.c, s: it.s, q: Math.max(1, Math.min(MAXQ, it.q | 0)) })); } catch (_) { items = []; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (_) {} };
+  const count = () => items.reduce((n, it) => n + it.q, 0);
+  function merge() {                                                            // same design, colour and size: one line
+    const out = []; items.forEach(it => { const m = out.find(o => o.id === it.id && o.c === it.c && o.s === it.s); if (m) m.q = Math.min(MAXQ, m.q + it.q); else out.push(it); }); items = out;
+  }
+
+  // header bag button
+  const hdr = document.querySelector("header .hdr-r");
+  const hb = document.createElement("button"); hb.type = "button"; hb.className = "hdr-bag"; hb.id = "hdr-bag"; hb.hidden = true;
+  hb.innerHTML = '<svg class="kd-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="hb-n" aria-hidden="true">0</span>';
+  if (hdr) hdr.prepend(hb);
+  function badge(anim) {
+    const n = count(), was = !hb.hidden;
+    hb.hidden = n === 0; hb.querySelector(".hb-n").textContent = n; hb.setAttribute("aria-label", "Bag, " + n + " item" + (n === 1 ? "" : "s"));
+    if (anim && n && !still.matches) { hb.classList.remove("pop", "bump"); void hb.offsetWidth; hb.classList.add(was ? "bump" : "pop"); }
+  }
+  hb.addEventListener("animationend", () => hb.classList.remove("pop", "bump"));
+  hb.addEventListener("click", () => openBag(hb));
+
+  // dialogs close with a short exit animation
+  function shut(dl, then) {
+    if (!dl.open) { if (then) then(); return; }
+    if (still.matches) { dl.close(); if (then) then(); return; }
+    if (dl.classList.contains("out")) return;
+    dl.classList.add("out");
+    setTimeout(() => { dl.classList.remove("out"); dl.close(); if (then) then(); }, 320);
+  }
+  [pick, bag].forEach(dl => {
+    dl.addEventListener("cancel", e => { e.preventDefault(); shut(dl); });
+    dl.addEventListener("click", e => { if (e.target === dl) shut(dl); });
+  });
+
+  // --- picker
+  const pkSvg = $("pk-svg"), pkAdd = $("pk-add"), pkDone = $("pk-done"), szf = $("pk-szf"), note = $("pk-note");
+  let cur = null, opener = null;
+  const colour = () => (pick.querySelector('input[name="pk-c"]:checked') || {}).value || "black";
+  const size = () => (pick.querySelector('input[name="pk-s"]:checked') || {}).value || "";
+  function openPick(id, from) {
+    const d = D[id]; if (!d) return;
+    cur = d; opener = from || null;
+    $("pk-k").textContent = d.series || "Kadha"; $("pk-name").textContent = d.name; $("pk-ml").textContent = d.ml; $("pk-ml").hidden = !d.ml;
+    pkSvg.innerHTML = hoodie(colour(), d.src); $("pk-cn").textContent = COLS[colour()];
+    pkDone.classList.remove("on"); szf.classList.remove("bad"); note.classList.remove("bad"); note.textContent = "Boxy, roomy fit. Between sizes? Go one down.";
+    pkAdd.textContent = "Add to bag";
+    pick.showModal();
+    const first = pick.querySelector('input[name="pk-c"]:checked'); if (first) first.focus({ preventScroll: true });
+    setTimeout(() => sew(pkSvg.querySelector(".hd")), 380);
+  }
+  pick.querySelectorAll('input[name="pk-c"]').forEach(r => r.addEventListener("change", () => {
+    const svg = pkSvg.querySelector(".hd"); if (svg) { svg.dataset.c = r.value; sew(svg); } $("pk-cn").textContent = COLS[r.value];
+  }));
+  pick.querySelectorAll('input[name="pk-s"]').forEach(r => r.addEventListener("change", () => { szf.classList.remove("bad"); note.classList.remove("bad"); note.textContent = "Boxy, roomy fit. Between sizes? Go one down."; }));
+  szf.addEventListener("animationend", () => szf.classList.remove("bad"));
+  pkAdd.addEventListener("click", () => {
+    if (!cur) return;
+    const s = size();
+    if (!s) { szf.classList.remove("bad"); void szf.offsetWidth; szf.classList.add("bad"); note.classList.add("bad"); note.textContent = "Choose a size first."; const f = pick.querySelector('input[name="pk-s"]'); if (f) f.focus(); return; }
+    items.push({ id: cur.id, c: colour(), s, q: 1 }); merge(); save(); badge(true);
+    fly();
+    const n = count();
+    $("pk-done-t").textContent = "Added to your bag."; $("pk-view").textContent = "View bag (" + n + ")";
+    pkDone.classList.remove("on"); void pkDone.offsetWidth; pkDone.classList.add("on");
+    pkAdd.textContent = "Add another";
+    if (window.KS && KS.tick) KS.tick();
+  });
+  function fly() {                                                              // the patch lifts off the hoodie and drops into the button
+    if (still.matches || !Element.prototype.animate) return;
+    const im = pkSvg.querySelector("image"); if (!im) return;
+    const a = im.getBoundingClientRect(), b = pkAdd.getBoundingClientRect(); if (!a.width) return;
+    const f = document.createElement("img"); f.className = "kd-fly"; f.src = cur.src; f.alt = "";
+    Object.assign(f.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
+    pick.appendChild(f);
+    const tx = b.left + b.width / 2 - (a.left + a.width / 2), ty = b.top + b.height / 2 - (a.top + a.height / 2), lift = Math.min(90, Math.abs(ty) * .35 + 30);
+    const an = f.animate([
+      { transform: "translate(0,0) scale(1)", opacity: 1 },
+      { transform: `translate(${tx * .45}px, ${ty * .45 - lift}px) scale(.62) rotate(-6deg)`, opacity: 1, offset: .45 },
+      { transform: `translate(${tx}px, ${ty}px) scale(.12) rotate(4deg)`, opacity: .2 }
+    ], { duration: 720, easing: "cubic-bezier(.45,0,.2,1)" });
+    const done = () => { f.remove(); pkAdd.animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" }); };
+    an.finished.then(done, done);
+  }
+  $("pk-x").addEventListener("click", () => shut(pick));
+  $("pk-view").addEventListener("click", () => shut(pick, () => openBag(opener)));
+  pick.addEventListener("close", () => { if (opener && opener.isConnected) { const o = opener; setTimeout(() => o.focus({ preventScroll: true }), 0); } });
+
+  // --- the bag panel
+  const list = $("bg-list"), foot = $("bg-foot"), empty = $("bg-empty"), waBox = $("bg-wa"), fm = $("bg-fm"), sent = $("bg-sent");
+  let bagFrom = null, undo = null, undoT = 0;
+  function view(mode) { waBox.hidden = mode !== "wa"; fm.hidden = mode !== "form"; sent.hidden = mode !== "sent"; }
+  function render() {
+    const n = count();
+    $("bg-n").textContent = n ? n + " item" + (n === 1 ? "" : "s") : "";
+    $("bg-cnt").textContent = n + " hoodie" + (n === 1 ? "" : "s");
+    $("bg-tot").textContent = "£" + n * PRICE;
+    empty.hidden = n > 0; foot.hidden = n === 0;
+    list.innerHTML = items.map((it, i) => {
+      const d = D[it.id];
+      const cOpt = Object.keys(COLS).map(k => `<option value="${k}"${k === it.c ? " selected" : ""}>${COLS[k]}</option>`).join("");
+      const sOpt = SIZES.map(k => `<option${k === it.s ? " selected" : ""}>${k}</option>`).join("");
+      return `<li class="bl" data-i="${i}"><div class="bl-th">${hoodie(it.c, d.src)}</div>
+<div class="bl-n"><b>${esc(d.name)}</b><span>${esc(d.series || "Kadha")}</span></div>
+<div><div class="bl-p">£${PRICE * it.q}</div><button class="bl-x" type="button" data-a="rm">Remove</button></div>
+<div class="bl-o"><select data-a="c" aria-label="Hoodie colour for ${esc(d.name)}">${cOpt}</select><select data-a="s" aria-label="Size for ${esc(d.name)}">${sOpt}</select>
+<span class="bl-q"><button type="button" data-a="dn" aria-label="One fewer"${it.q <= 1 ? " disabled" : ""}>&minus;</button><output aria-live="polite">${it.q}</output><button type="button" data-a="up" aria-label="One more"${it.q >= MAXQ ? " disabled" : ""}>+</button></span></div></li>`;
+    }).join("");
+  }
+  function openBag(from) {
+    bagFrom = from || null; render(); view("wa"); $("bg-undo").hidden = true;
+    bag.showModal();
+    const f = count() ? $("bg-x") : $("bg-explore"); if (f) f.focus({ preventScroll: true });
+  }
+  window.kadhaBag = openBag;
+  list.addEventListener("click", e => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const li = b.closest(".bl"), i = +li.dataset.i, it = items[i]; if (!it) return;
+    if (b.dataset.a === "up" || b.dataset.a === "dn") { it.q = Math.max(1, Math.min(MAXQ, it.q + (b.dataset.a === "up" ? 1 : -1))); save(); badge(false); render(); const nb = list.querySelector(`.bl[data-i="${i}"] button[data-a="${b.dataset.a}"]`); if (nb && !nb.disabled) nb.focus(); return; }
+    if (b.dataset.a === "rm") {
+      const go = () => { items.splice(i, 1); save(); badge(false); render(); undo = { it, i }; $("bg-undo-t").textContent = "Removed " + D[it.id].name + "."; $("bg-undo").hidden = false; clearTimeout(undoT); undoT = setTimeout(() => { $("bg-undo").hidden = true; undo = null; }, 5000); };
+      if (still.matches) go(); else { li.classList.add("gone"); setTimeout(go, 340); }
+    }
+  });
+  list.addEventListener("change", e => {
+    const sel = e.target.closest("select[data-a]"); if (!sel) return;
+    const li = sel.closest(".bl"), it = items[+li.dataset.i]; if (!it) return;
+    if (sel.dataset.a === "c") { it.c = sel.value; const svg = li.querySelector(".hd"); if (svg) { svg.dataset.c = it.c; sew(svg); } }
+    else it.s = sel.value;
+    const before = items.length; merge(); save(); badge(false); if (items.length !== before) render();
+  });
+  $("bg-undo-b").addEventListener("click", () => { if (!undo) return; items.splice(Math.min(undo.i, items.length), 0, undo.it); merge(); undo = null; clearTimeout(undoT); $("bg-undo").hidden = true; save(); badge(true); render(); });
+  $("bg-x").addEventListener("click", () => shut(bag));
+  $("bg-explore").addEventListener("click", () => shut(bag, () => { const s = document.getElementById("stories"); if (s) s.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); }));
+  bag.addEventListener("close", () => { if (bagFrom && bagFrom.isConnected) { const o = bagFrom; setTimeout(() => o.focus({ preventScroll: true }), 0); } });
+
+  // --- sending: one message / one form entry for the whole bag
+  function lines() {
+    return items.map((it, i) => { const d = D[it.id]; return (i + 1) + ". " + d.name + (d.series ? " (" + d.series + ")" : "") + ", " + COLS[it.c].toLowerCase() + " hoodie, size " + it.s + " × " + it.q; });
+  }
+  function summary() { const n = count(); return n + " hoodie" + (n === 1 ? "" : "s") + ", £" + n * PRICE + " at the first-run price"; }
+  const signed = () => { try { localStorage.setItem("kadhaSigned", "1"); } catch (_) {} document.dispatchEvent(new Event("kadha-signed")); };
+  $("bg-send").addEventListener("click", () => {
+    if (!count()) return;
+    const ctry = clean($("bg-country").value);
+    const msg = "Hi Kadha! I'd like to reserve from the first run:\n" + lines().join("\n") + "\n" + summary() + "." + (ctry ? "\nDelivery to: " + ctry : "");
+    const url = "https://wa.me/" + P.join("") + "?text=" + encodeURIComponent(msg);
+    const w = window.open(url, "_blank", "noopener,noreferrer"); if (!w) location.href = url;
+    $("bg-sent-h").textContent = "Message ready."; $("bg-sent-p").textContent = "Press send in WhatsApp. We'll reply there to confirm your order. No payment until then.";
+    view("sent"); signed(); $("bg-keep").focus({ preventScroll: true });
+  });
+  $("bg-useform").addEventListener("click", () => { $("bg-country2").value = $("bg-country").value; view("form"); $("bg-name").focus(); });
+  $("bg-back").addEventListener("click", () => { $("bg-country").value = $("bg-country2").value; view("wa"); $("bg-send").focus(); });
+  fm.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
+  fm.addEventListener("submit", e => {
+    e.preventDefault(); if (!count()) return;
+    const req = ["bg-name", "bg-contact", "bg-country2"].map($), err = $("bg-err");
+    const bad = req.filter(x => !clean(x.value)); req.forEach(x => x.setAttribute("aria-invalid", String(bad.includes(x))));
+    if (bad.length || !$("bg-okb").checked) { err.textContent = bad.length ? "Please fill in the highlighted fields." : "Please tick the box so we can message you."; err.hidden = false; (bad[0] || $("bg-okb")).focus(); return; }
+    err.hidden = true;
+    const sizes = [...new Set(items.map(it => it.s))];
+    const body = new URLSearchParams();
+    body.set(F.name, clean($("bg-name").value)); body.set(F.contact, clean($("bg-contact").value)); body.set(F.wa, clean($("bg-wanum").value));
+    body.set(F.design, ("BAG: " + lines().join("; ") + " | " + summary()).slice(0, 1500));
+    body.set(F.size, sizes.length === 1 ? sizes[0] : "Not sure"); body.set(F.country, clean($("bg-country2").value));
+    body.set(F.consent, "Yes, message me when the first run opens");
+    const btn = $("bg-fsend"); btn.disabled = true; btn.textContent = "Sending...";
+    fetch(FORM, { method: "POST", mode: "no-cors", body })
+      .then(() => { $("bg-sent-h").textContent = "Reservation sent."; $("bg-sent-p").textContent = "We'll message you to confirm your order and delivery. No payment until then."; view("sent"); signed(); $("bg-clear").focus({ preventScroll: true }); })
+      .catch(() => { err.textContent = "That didn't go through. Check your connection, or send it on WhatsApp instead."; err.hidden = false; })
+      .finally(() => { btn.disabled = false; btn.textContent = "Send reservation"; });
+  });
+  $("bg-keep").addEventListener("click", () => { view("wa"); $("bg-send").focus({ preventScroll: true }); });
+  $("bg-clear").addEventListener("click", () => { items = []; save(); badge(false); shut(bag, () => { render(); view("wa"); }); });
+
+  // --- wiring into the rest of the site
+  const vres = $("v-res"), view0 = $("view");
+  if (vres) { vres.classList.add("v-add"); vres.innerHTML = '<span>Add to bag</span><small>£99 first run<br>No payment yet</small>'; }
+  if (view0) view0.addEventListener("click", e => {                            // capture: runs before the viewer's own handlers
+    const t = e.target.closest("#v-res, #first-res"); if (!t) return;
+    e.stopPropagation(); e.preventDefault();
+    const c = t.id === "first-res" ? { dataset: { d: "chaathan" } } : (window.kadhaCurrent && window.kadhaCurrent());
+    if (c && D[c.dataset.d]) openPick(c.dataset.d, t);
+  }, true);
+  const rlc = document.querySelector(".rl-cta");
+  if (rlc) rlc.addEventListener("click", e => { const t = e.target.closest("#rl-res"); if (!t) return; e.stopPropagation(); openPick("chaathan", t); }, true);
+  const rb = $("rbar");
+  if (rb) rb.addEventListener("click", e => { const t = e.target.closest("#rbar-go"); if (!t || !count()) return; e.stopPropagation(); openBag(t); }, true);
+  addEventListener("storage", e => { if (e.key !== KEY) return; try { items = JSON.parse(e.newValue || "[]").filter(it => D[it.id]); } catch (_) { items = []; } badge(false); if (bag.open) render(); });
+  badge(false);
+})();
+</script>
+
 </body>
 </html>
