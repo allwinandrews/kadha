@@ -485,6 +485,7 @@ dialog.view.in .v-info{opacity:1;transform:none}
 .v-zchip button:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
 .v-zhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:4;padding:10px 16px;border-radius:999px;background:rgba(10,9,8,.85);border:1px solid #3a3532;color:var(--ink);font:600 13px Inter,sans-serif;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
 .v-zhint.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.v-pic:has(.v-frame.hvon) .v-zhint{opacity:0!important;transition:none}   /* on the hoodie the 3D has its own hint */
 @keyframes vz-in{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translateX(-50%)}}
 dialog.view::backdrop{opacity:calc(1 - var(--pull,0) * .75)}
 dialog.view.in.pulling .v-info,dialog.view.pulling .v-x,dialog.view.pulling .v-nav{opacity:calc(1 - var(--pull,0));transition:none}
@@ -997,7 +998,8 @@ dialog.kd,#view{overscroll-behavior:contain}
  .v-buy .pk-sw{gap:10px;padding-left:3px}
  .v-buy .pk-sw label{width:28px;height:28px}
  .v-buy .pk-sz{gap:6px}
- .v-buy .pk-sz label{min-width:0;width:38px;height:34px;padding:0;font-size:12px}
+ .v-buy .pk-sz{flex-wrap:nowrap}
+ .v-buy .pk-sz label{min-width:0;width:38px;flex:0 1 38px;height:34px;padding:0;font-size:12px}
  .v-buy .pk-note{display:none}
  .v-buy .pk-note.bad{display:block}
  .v-buy .pk-act{grid-column:1/-1}
@@ -1013,7 +1015,7 @@ dialog.kd,#view{overscroll-behavior:contain}
 .v-frame img.hvi{transition:opacity .5s ease}
 .v-frame.is3d img.hvi{opacity:0}   /* the 3D canvas is see-through: the still picture must not show behind it */
 .v-3d .h3d-c{touch-action:none}
-.v-3dhint{position:absolute;left:50%;bottom:12px;z-index:3;transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+.v-3dhint{position:absolute;left:50%;bottom:12px;z-index:3;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);text-align:center;line-height:1.35;pointer-events:none;
  font:500 11px Inter,sans-serif;letter-spacing:.03em;color:var(--ink);background:rgba(10,9,8,.74);padding:7px 12px;border-radius:999px;
  opacity:0;transition:opacity .4s ease}
 .v-frame.is3d .v-3dhint,.v-frame.hvload .v-3dhint{opacity:1}
@@ -1225,7 +1227,7 @@ dialog.kd,#view{overscroll-behavior:contain}
    <div class="v-buy" id="v-buy"></div>
    <button class="v-res" type="button" id="v-res" hidden>Reserve a spot in the first run<small>First run £99, then £115. No payment yet.</small></button>
    <button class="v-share" type="button" id="v-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Share this design</span></button>
-   <p class="v-tip">Double-tap or pinch to zoom. Swipe for the next design.</p>
+   <p class="v-tip" id="v-tip">Double-tap or pinch to zoom. Swipe for the next design.</p>
    <div class="v-nav"><button class="v-btn" type="button" id="v-prev" aria-label="Previous design">&#8249;</button><button class="v-btn" type="button" id="v-next" aria-label="Next design">&#8250;</button></div>
   </div>
  </div>
@@ -2020,10 +2022,11 @@ dialog.kd,#view{overscroll-behavior:contain}
   var kbNav = false;                                                         // last input was the keyboard (Tab / arrows), not a tap or click
   addEventListener("keydown", e => { if (e.key === "Tab" || e.key.startsWith("Arrow")) kbNav = true; }, true);
   addEventListener("pointerdown", () => { kbNav = false; for (const C of cyls) if (C.hover) { C.hover = false; hold(C); } }, true);
-  function autoOn(C) { return C.S > 1 && C.vis && !(C.ring && C.ring.querySelector(".hvon")) && !still.matches && !C.dragging && !C.hover && Date.now() > C.pauseUntil && !viewOpenD() && !document.hidden; }
+  function autoOn(C) { return C.S > 1 && C.vis && !still.matches && !C.dragging && !C.hover && Date.now() > C.pauseUntil && !viewOpenD() && !document.hidden; }
   function hold(C, ms = 4000) { C.pauseUntil = ms ? Date.now() + ms : Infinity; if (!ms) C.pauseUntil = Date.now() + 1e9; else C.pauseUntil = Date.now() + ms; if (C.autoing) { C.autoing = false; C.target = Math.round(C.target / C.step) * C.step; wake(C); } }
   setInterval(() => { for (const C of cyls) if (!C.hover && C.pauseUntil > Date.now() + 5000) C.pauseUntil = Date.now() + 4000; for (const C of cyls) if (autoOn(C)) wake(C); }, 700);
   if ("IntersectionObserver" in window) { const vio = new IntersectionObserver(es => es.forEach(e => { const C = e.target._cylRef2; if (C) { C.vis = e.isIntersecting; if (C.vis) wake(C); } }), { threshold: 0.25 }); cyls.forEach(C => { C.stage._cylRef2 = C; vio.observe(C.stage); }); }
+  window.kadhaHoldCyl = el => { const r = el && el.closest(".cyl-ring"), C = r && cyls.find(x => x.ring === r); if (C) hold(C); };   // a flip pauses the drum like any touch, then it turns on
   function goSlot(C, slot) { hold(C); C.target = -slot * C.step; wake(C); }
   function turn(C, d) { if (C.S < 2) return; hold(C); if (window.KS) KS.swipe(); C.target = Math.round(C.target / C.step) * C.step - d * C.step; wake(C); }
   function spinTo(c) {                                                       // bring this design round to the front (shortest way)
@@ -2185,7 +2188,8 @@ dialog.kd,#view{overscroll-behavior:contain}
   }
   function fly(cb, to, back) {                                                   // the card lifts off the table into the viewer (and back)
     if (still.matches || !cb.w || !to.width || !Element.prototype.animate) return Promise.resolve(null);
-    const f = document.createElement("img"); f.className = "v-fly"; f.src = card.querySelector("img").getAttribute("src");
+    const hp = window.kadhaCardHoodiePic ? window.kadhaCardHoodiePic(faceOf(card)) : "";
+    const f = document.createElement("img"); f.className = "v-fly"; f.src = hp || card.querySelector("img").getAttribute("src");
     Object.assign(f.style, { left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.height + "px", transformOrigin: "50% 50%" });
     view.appendChild(f);
     const tx = cb.x - (to.left + to.width / 2), ty = cb.y - (to.top + to.height / 2);
@@ -3356,6 +3360,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   const idOf = el => { if (el.dataset.d) return el.dataset.d; const im = el.querySelector("img:not(.hvi)"); const s = im && (im.getAttribute("src") || im.dataset.src); return s ? s.replace(/[?#].*$/, "").replace(/^.*\//, "").replace(/\.[a-z]+$/i, "") : ""; };
   const nameOf = el => { const h = el.querySelector("h3"); if (h) return h.textContent.trim(); const c = st.querySelector('.card[data-d="' + idOf(el) + '"] h3'); return c ? c.textContent.trim() : "this design"; };
   function colourOf(el) {
+    if (el.dataset.hc) return el.dataset.hc;                                   // a colour picked on the design page
     if (el.classList.contains("cyl-face") && el._i != null) return COLS[el._i % 3];          // a carousel copy wears its card's colour
     const g = el.closest(".grid"); if (!g) return COLS[0];
     const i = [...g.querySelectorAll(".card[data-d]")].indexOf(el);
@@ -3381,6 +3386,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   const twins = el => { const id = idOf(el), g = el.closest(".grid"); return [...(g || st).querySelectorAll(".card[data-d], .cyl-face")].filter(x => idOf(x) === id); };
   async function flip(el, b) {
     if (b.classList.contains("busy")) return;
+    if (window.kadhaHoldCyl) window.kadhaHoldCyl(el);
     const on = !el.classList.contains("hvon"), group = twins(el);              // a design and its carousel copies flip together
     if (on) {
       const h = hoodieImg(el); group.forEach(hoodieImg);
@@ -3405,6 +3411,14 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   window.kadhaHoodieColour = id => { const el = els().find(x => idOf(x) === id && x.classList.contains("hvon")); return el ? colourOf(el) : null; };
   window.kadhaCardColour = id => { const c = cardOf(id); return c ? colourOf(c) : COLS[0]; };
   window.kadhaIsOnHoodie = id => { const c = cardOf(id); return !!(c && c.classList.contains("hvon")); };
+  function setColour(el, c) {                                                // swap only once the new picture is ready: never a blank card
+    el.dataset.hc = c; const h = el.querySelector("img.hvi"); if (!h || h.dataset.c === c) return;
+    h.dataset.c = c; const u = url(idOf(el), c), n = new Image(); n.src = u;
+    const swap = () => { if (h.dataset.c === c) h.src = u; };
+    (n.decode ? n.decode() : Promise.resolve()).then(swap, swap);
+  }
+  window.kadhaSetCardColour = (id, c) => { const k = cardOf(id); if (k && COLS.includes(c)) twins(k).forEach(x => setColour(x, c)); };
+  window.kadhaCardHoodiePic = el => { const h = el && el.classList.contains("hvon") && el.querySelector("img.hvi"); return h && h.complete && h.naturalWidth ? h.currentSrc || h.src : ""; };
   window.kadhaSetHoodie = (id, on) => { const c = cardOf(id); if (!c) return; const group = twins(c); if (on) group.forEach(hoodieImg);
     group.forEach(x => { x.classList.toggle("hvon", on); const xb = x.querySelector(".hvb"); if (xb) label(xb, on); }); };
   addButtons();
@@ -3427,13 +3441,13 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   const host = document.getElementById("pk-3d"); if (host) frame.insertBefore(host, b);
   const hint = document.createElement("div"); hint.className = "v-3dhint"; hint.setAttribute("aria-hidden", "true"); frame.insertBefore(hint, b);
   const touch = matchMedia("(pointer: coarse)").matches;
-  const HINT = touch ? "Drag to turn · pinch to zoom · double-tap the patch" : "Drag to turn · scroll to zoom · double-click the patch";
+  const HINT = touch ? "Drag to turn · pinch to zoom" : "Drag to turn · scroll to zoom";
   hint.textContent = HINT;
   // gestures on the 3D belong to the 3D: the viewer's own swipe, pull-to-close, 2D zoom and arrow keys don't see them
   if (host) ["pointerdown", "pointermove", "pointerup", "pointercancel", "mousedown", "touchstart", "touchmove", "touchend", "wheel", "dblclick", "click", "keydown"]
     .forEach(t => host.addEventListener(t, e => e.stopPropagation()));
   let v3 = null, v3id = "";
-  async function show3D(id) {                                               // fade the live model in over the still picture
+  async function show3D(id, keep) {                                               // fade the live model in over the still picture
     if (!host || !window.kadhaH3D) return;
     if (!v3) frame.classList.add("hvload"), hint.textContent = "Loading 3D…";
     const v = await window.kadhaH3D(); frame.classList.remove("hvload"); hint.textContent = HINT;
@@ -3443,7 +3457,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
     if (v3id !== id) { v3id = id; await v.setDesign(vImg.getAttribute("src") || "img/" + id + ".webp"); }
     if (cur() !== id || !frame.classList.contains("hvon") || !view.open) return;
     if (window.kadhaZoomOut) window.kadhaZoomOut();
-    v.setColour(colour(), false); v.showBack(); host.classList.remove("h3d-used"); v.resume();
+    v.setColour(colour(), !!keep); if (!keep) { v.showBack(); host.classList.remove("h3d-used"); } v.resume();
     frame.classList.add("is3d");
   }
   function hide3D() { frame.classList.remove("is3d", "hvload"); if (v3) setTimeout(() => { if (!frame.classList.contains("is3d")) v3.pause(); }, 520); }
@@ -3453,7 +3467,15 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   const big = (id, c) => "img/hv/" + id + "-" + c + "-l.webp?v=1";
   function label(on) { b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? "Show the " + nm() + " design" : "Show " + nm() + " on a hoodie"); b.title = on ? "Show the design" : "See it on a hoodie"; }
   let shown = "";
-  function load(id) { const u = big(id, colour()); if (shown !== u) { shown = u; h.src = u; } }
+  const small = (id, c) => "img/hv/" + id + "-" + c + ".webp?v=2";
+  function load(id) {                                                       // the small picture (usually already loaded by the card) at once, the sharp one when it arrives
+    const c = colour(), u = big(id, c); if (shown === u) return; shown = u;
+    const n = new Image(); n.src = u;
+    if (n.complete && n.naturalWidth) { h.src = u; return; }
+    h.src = small(id, c);
+    const swap = () => { if (shown === u) h.src = u; };
+    (n.decode ? n.decode() : new Promise(r => { n.onload = r; })).then(swap, () => {});
+  }
   function sync() {                                                          // a design opened or changed: match its card, no animation
     const id = cur(); if (!id) return;
     if (window.kadhaBindView) window.kadhaBindView(id, window.kadhaCardColour ? window.kadhaCardColour(id) : "black");   // colour, size, Add to bag follow
@@ -3461,7 +3483,9 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
     if (!on && view.open && browsing && frame.classList.contains("hvon") && window.kadhaSetHoodie) { on = true; window.kadhaSetHoodie(id, true); }   // looking at hoodies: the next design shows on one too
     if (on) load(id);
     frame.classList.add("hvsnap"); frame.classList.toggle("hvon", on); label(on);
-    if (on && view.open) { frame.classList.remove("is3d"); show3D(id); } else hide3D();
+    if (on && window.kadhaSetCardColour) window.kadhaSetCardColour(id, colour());   // the card shows what you are looking at
+    const keep = on && view.open && browsing && frame.classList.contains("is3d") && v3;   // browsing in 3D: the model stays, only the patch changes
+    if (on && view.open) { if (!keep) frame.classList.remove("is3d"); show3D(id, keep); } else hide3D();
     requestAnimationFrame(() => requestAnimationFrame(() => frame.classList.remove("hvsnap")));
   }
   let browsing = false;                                                      // true once the page is open: arrows and swipes are browsing
@@ -3474,6 +3498,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
     const id = cur(); if (!id) return;
     if (!frame.classList.contains("hvon")) { b.click(); return; }
     load(id); if (v3 && frame.classList.contains("is3d")) v3.setColour(colour());
+    if (window.kadhaSetCardColour) window.kadhaSetCardColour(id, colour());
   });
   b.addEventListener("click", async e => {
     e.preventDefault(); e.stopPropagation();
@@ -3496,6 +3521,8 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   const upd = () => root.classList.toggle("kd-lock", ds.some(d => d.open));
   ds.forEach(d => new MutationObserver(upd).observe(d, { attributes: true, attributeFilter: ["open"] }));
   upd();
+  const tip = document.getElementById("v-tip");                               // the tip names the gestures this device actually has
+  if (tip && !matchMedia("(pointer: coarse)").matches) tip.textContent = "Double-click or scroll to zoom. Arrows or the \u2190 \u2192 keys for the next design.";
   const nav = document.querySelector("#view .v-nav"), pic = document.querySelector("#view .v-pic");
   if (nav && pic) pic.appendChild(nav);
 })();
