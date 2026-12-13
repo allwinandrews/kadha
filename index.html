@@ -533,6 +533,7 @@ footer .fgrid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)
 .fbtn.wa{background:var(--wa);border-color:var(--wa);color:#04210f}
 .flink{color:var(--mute);font-size:14px;margin-top:4px}
 .flink:hover{color:var(--ink)}
+.fsmall a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .fsmall{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-top:18px;border-top:1px solid var(--line);color:#6f6a64;font-size:12px}
 @media (max-width:900px){footer .fgrid{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}.fbrand img{width:96px;height:96px;margin:-14px -8px -14px -16px}}
 @media (max-width:560px){footer.foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.fw{--fh:118px;gap:10px;padding:26px 0 20px}footer .fgrid{grid-template-columns:1fr;gap:30px}.fs-list{columns:1}.fbtn{width:100%;justify-content:center}.fcontact{align-items:stretch}}
@@ -747,7 +748,27 @@ dialog#pick.out{animation:kd-out .3s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes kd-out{to{opacity:0;transform:translateY(16px) scale(.98)}}
 .pk{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);max-height:min(calc(100dvh - 32px),720px)}
 .pk-prev{position:relative;display:grid;place-items:center;padding:30px 18px 42px;background:radial-gradient(70% 60% at 50% 42%,#2a2623 0%,#0d0c0b 74%)}
-.pk-svg{width:min(100%,380px);aspect-ratio:440/470}
+.pk-svg{width:min(100%,380px);aspect-ratio:440/470;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.pk-prev{overflow:hidden;min-height:min(560px,calc(100dvh - 80px))}
+.pk-3d{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;outline:none}
+.pk-3d:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
+.pk-3d .h3d-c{display:block;width:100%;height:100%;cursor:grab}
+.pk-3d .h3d-c:active{cursor:grabbing}
+.pk-prev.is3d .pk-3d{opacity:1}
+.pk-prev.is3d .pk-svg{opacity:0;transform:scale(.96)}
+.pk-load{position:absolute;left:50%;bottom:44px;width:120px;height:2px;margin-left:-60px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;opacity:0;transition:opacity .4s}
+.pk-load.on{opacity:1}
+.pk-load i{display:block;height:100%;width:var(--p,8%);background:var(--flame);transition:width .3s ease}
+.pk-hint{position:absolute;left:50%;bottom:36px;margin:0;transform:translateX(-50%);white-space:nowrap;padding:7px 14px;border-radius:99px;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);color:var(--ink);font:500 12px Inter,sans-serif;letter-spacing:.02em;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.pk-prev.is3d .pk-hint{opacity:1}
+.pk-prev.is3d .pk-3d.h3d-used ~ .pk-hint{opacity:0}
+.pk-hint .t-mouse{display:none}
+@media (hover:hover) and (pointer:fine){.pk-hint .t-touch{display:none}.pk-hint .t-mouse{display:inline}}
+.pk-zoom{position:absolute;right:14px;bottom:30px;z-index:2;width:40px;height:40px;display:grid;place-items:center;border:1px solid #3a3734;border-radius:50%;background:rgba(0,0,0,.45);color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s}
+.pk-zoom[hidden]{display:none}
+.pk-zoom svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.pk-zoom[aria-pressed="true"]{background:var(--ink);color:#000;border-color:var(--ink)}
+.pk-zoom:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pk-tag{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;color:var(--mute);font:500 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .pk-opts{display:flex;flex-direction:column;gap:18px;padding:34px 30px 28px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
 .pk-k{color:var(--flame);font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}
@@ -866,7 +887,7 @@ dialog#bag.out{animation:bg-out .34s cubic-bezier(.4,0,.2,1) forwards}
  dialog#pick[open]{animation:sheet .45s cubic-bezier(.2,.8,.2,1)}
  dialog#pick.out{animation:sheet-out .3s cubic-bezier(.4,0,.2,1) forwards}
  .pk{grid-template-columns:1fr;overflow-y:auto;overscroll-behavior:contain;max-height:94dvh}
- .pk-prev{padding:16px 18px 34px}
+ .pk-prev{padding:16px 18px 34px;min-height:clamp(320px,56dvh,560px)}
  .pk-svg{width:min(72vw,290px)}
  .pk-opts{padding:4px 20px 0;overflow:visible;gap:16px}
  .pk-name{font-size:34px}
@@ -1162,7 +1183,7 @@ dialog#bag.out{animation:bg-out .34s cubic-bezier(.4,0,.2,1) forwards}
    <a class="flink" href="https://www.instagram.com/wearkadha/" id="ig" target="_blank" rel="noopener noreferrer">Instagram @wearkadha</a>
   </div>
  </div>
- <div class="wrap fsmall"><span>© 2026 Kadha</span><span>Designs shown as digital stitch previews.</span></div>
+ <div class="wrap fsmall"><span>© 2026 Kadha</span><span>Designs shown as digital stitch previews.</span><span>3D hoodie based on <a href="https://sketchfab.com/3d-models/hoodiebasemodel-340b9e30d622464d8a27bd732ab8b75a" target="_blank" rel="noopener noreferrer">HoodieBaseModel</a> by Marashe, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, adapted.</span></div>
 </footer>
 
 <script>
@@ -2726,7 +2747,7 @@ document.querySelectorAll("#stories .series > h3.st[data-ml], #stories .series >
 <dialog id="pick" class="kd" aria-labelledby="pk-name">
  <div class="pk">
   <button class="kd-x" type="button" id="pk-x" aria-label="Close">&times;</button>
-  <div class="pk-prev"><div class="pk-svg" id="pk-svg"></div><span class="pk-tag">Preview &middot; real photos as each piece is made</span></div>
+  <div class="pk-prev" id="pk-prev"><div class="pk-svg" id="pk-svg"></div><div class="pk-3d" id="pk-3d" tabindex="0" role="img" aria-label="3D preview of the hoodie, seen from the back. Left and right arrow keys turn it, Enter zooms in on the patch."></div><div class="pk-load" id="pk-load" aria-hidden="true"><i></i></div><p class="pk-hint" id="pk-hint" aria-hidden="true"><span class="t-touch">Drag to turn &middot; double-tap to zoom</span><span class="t-mouse">Drag to turn &middot; double-click to zoom</span></p><button class="pk-zoom" id="pk-zoom" type="button" aria-label="Zoom in on the patch" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg></button><span class="pk-tag">Preview &middot; real photos as each piece is made</span></div>
   <div class="pk-opts">
    <div class="pk-k" id="pk-k"></div>
    <h3 class="serif pk-name" id="pk-name"></h3>
@@ -2888,6 +2909,34 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
 
   // --- picker
   const pkSvg = $("pk-svg"), pkAdd = $("pk-add"), pkDone = $("pk-done"), szf = $("pk-szf"), note = $("pk-note");
+  // 3D hoodie (js/hoodie3d.js + 3d/hoodie.glb, about 2.3 MB): loaded the first time someone looks at designs closely, and kept.
+  // Until it is ready, or if the device can't do WebGL, the drawn hoodie above stays in place.
+  const prev = $("pk-prev"), h3dHost = $("pk-3d"), h3dLoad = $("pk-load"), zoomB = $("pk-zoom");
+  let h3d = null, h3dP = null;
+  const canGL = (() => { try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (_) { return false; } })();
+  function load3D() {
+    if (h3dP || !canGL) return h3dP;
+    h3dP = import("./js/hoodie3d.js?v=1").then(m => m.createHoodieViewer(h3dHost, { modelUrl: "3d/hoodie.glb?v=1", onZoom: z => zoomed(z),
+      onStatus: f => { h3dLoad.style.setProperty("--p", Math.max(8, Math.round(f * 100)) + "%"); } }))
+      .then(v => { h3d = v; h3dLoad.classList.remove("on"); if (pick.open && cur) show3D(); else v.pause(); return v; })
+      .catch(e => { h3dLoad.classList.remove("on"); h3dP = null; try { console.warn("3D preview unavailable", e); } catch (_) {} return null; });
+    return h3dP;
+  }
+  function show3D() {
+    if (!h3d || !cur) return;
+    h3d.setDesign(cur.src).then(() => { prev.classList.add("is3d"); zoomB.hidden = false; });
+    h3d.setColour(colour(), false); h3d.showBack(); h3d.resume();
+    zoomB.setAttribute("aria-pressed", "false"); h3dHost.classList.remove("h3d-used");
+  }
+  const ZIN = '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/>', ZOUT = '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/>';
+  function zoomed(z) { zoomB.setAttribute("aria-pressed", String(z)); zoomB.setAttribute("aria-label", z ? "Zoom out" : "Zoom in on the patch"); zoomB.querySelector("svg").innerHTML = z ? ZOUT : ZIN; h3dHost.classList.add("h3d-used"); }
+  zoomB.addEventListener("click", () => { if (h3d) h3d.toggleZoom(); });
+  h3dHost.addEventListener("pointerdown", () => h3dHost.classList.add("h3d-used"));
+  h3dHost.addEventListener("keydown", e => {
+    if (!h3d) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); h3d.turn(e.key === "ArrowLeft" ? -1 : 1); h3dHost.classList.add("h3d-used"); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h3d.toggleZoom(); }
+  });
   let cur = null, opener = null;
   const colour = () => (pick.querySelector('input[name="pk-c"]:checked') || {}).value || "black";
   const size = () => (pick.querySelector('input[name="pk-s"]:checked') || {}).value || "";
@@ -2898,12 +2947,15 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
     pkSvg.innerHTML = hoodie(colour(), d.src); $("pk-cn").textContent = COLS[colour()];
     pkDone.classList.remove("on"); szf.classList.remove("bad"); note.classList.remove("bad"); note.textContent = "Boxy, roomy fit. Between sizes? Go one down.";
     pkAdd.textContent = "Add to bag";
+    prev.classList.remove("is3d"); zoomB.hidden = true;
     pick.showModal();
     const first = pick.querySelector('input[name="pk-c"]:checked'); if (first) first.focus({ preventScroll: true });
-    setTimeout(() => sew(pkSvg.querySelector(".hd")), 380);
+    if (h3d) show3D();
+    else { setTimeout(() => sew(pkSvg.querySelector(".hd")), 380); if (canGL) { h3dLoad.classList.add("on"); load3D(); } }
   }
   pick.querySelectorAll('input[name="pk-c"]').forEach(r => r.addEventListener("change", () => {
     const svg = pkSvg.querySelector(".hd"); if (svg) { svg.dataset.c = r.value; sew(svg); } $("pk-cn").textContent = COLS[r.value];
+    if (h3d && prev.classList.contains("is3d")) h3d.setColour(r.value);
   }));
   pick.querySelectorAll('input[name="pk-s"]').forEach(r => r.addEventListener("change", () => { szf.classList.remove("bad"); note.classList.remove("bad"); note.textContent = "Boxy, roomy fit. Between sizes? Go one down."; }));
   szf.addEventListener("animationend", () => szf.classList.remove("bad"));
@@ -2921,8 +2973,10 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   });
   function fly() {                                                              // the patch lifts off the hoodie and drops into the button
     if (still.matches || !Element.prototype.animate) return;
-    const im = pkSvg.querySelector("image"); if (!im) return;
-    const a = im.getBoundingClientRect(), b = pkAdd.getBoundingClientRect(); if (!a.width) return;
+    let a;
+    if (prev.classList.contains("is3d")) { const r = h3dHost.getBoundingClientRect(), w = Math.min(r.width * .3, r.height * .2); a = { left: r.left + r.width / 2 - w / 2, top: r.top + r.height * .42 - w * .75, width: w, height: w * 1.5 }; }
+    else { const im = pkSvg.querySelector("image"); if (!im) return; a = im.getBoundingClientRect(); }
+    const b = pkAdd.getBoundingClientRect(); if (!a.width) return;
     const f = document.createElement("img"); f.className = "kd-fly"; f.src = cur.src; f.alt = "";
     Object.assign(f.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
     pick.appendChild(f);
@@ -2937,6 +2991,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   }
   $("pk-x").addEventListener("click", () => shut(pick));
   $("pk-view").addEventListener("click", () => shut(pick, () => openBag(opener)));
+  pick.addEventListener("close", () => { if (h3d) h3d.pause(); });
   pick.addEventListener("close", () => { if (opener && opener.isConnected) { const o = opener; setTimeout(() => o.focus({ preventScroll: true }), 0); } });
 
   // --- the bag panel
@@ -3037,6 +3092,9 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   }, true);
   const rlc = document.querySelector(".rl-cta");
   if (rlc) rlc.addEventListener("click", e => { const t = e.target.closest("#rl-res"); if (!t) return; e.stopPropagation(); openPick("chaathan", t); }, true);
+  if (view0 && canGL) new MutationObserver(() => {                              // someone is looking at designs closely: fetch the 3D quietly
+    const c = navigator.connection; if (view0.open && !(c && (c.saveData || /2g/.test(c.effectiveType || "")))) setTimeout(load3D, 1500);
+  }).observe(view0, { attributes: true, attributeFilter: ["open"] });
   const rb = $("rbar");
   if (rb) rb.addEventListener("click", e => { const t = e.target.closest("#rbar-go"); if (!t || !count()) return; e.stopPropagation(); openBag(t); }, true);
   addEventListener("storage", e => { if (e.key !== KEY) return; try { items = JSON.parse(e.newValue || "[]").filter(it => D[it.id]); } catch (_) { items = []; } badge(false); if (bag.open) render(); });
