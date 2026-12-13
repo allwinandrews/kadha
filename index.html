@@ -609,6 +609,7 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
 @keyframes vrin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .v-real .first-in{max-width:1000px;margin:0 auto;padding:72px 24px 48px}
 .v-real .cmp{width:min(100%,460px,calc(78dvh * 720 / 1056))}
+.v-real .cmp{will-change:transform}
 .v-real h2{font-size:clamp(30px,4vw,46px)}
 .v-real-x{position:absolute;top:16px;left:16px;z-index:5}
 .view[data-direct] .v-stage{visibility:hidden}.view[data-direct] .v-real-x{display:none}
@@ -823,6 +824,10 @@ dialog#bag.out{animation:bg-out .34s cubic-bezier(.4,0,.2,1) forwards}
 .bg-list{list-style:none;margin:0;padding:6px 24px}
 .bl{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:8px 14px;padding:16px 0;border-bottom:1px solid var(--line)}
 .bl:last-child{border-bottom:0}
+.bl-th img{display:block;width:100%;height:100%;object-fit:contain}
+.bl-th img.bl-in{animation:blin .45s ease both}
+@keyframes blin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bl-th img.bl-in{animation:none}}
 .bl-th{grid-row:1/3;width:78px;height:84px;border-radius:10px;background:radial-gradient(70% 60% at 50% 42%,#2a2623,#141312);padding:4px}
 .bl-n{min-width:0}
 .bl-n b{display:block;font:600 21px/1.1 "Cormorant Garamond",Georgia,serif}
@@ -2629,15 +2634,72 @@ document.querySelectorAll("#stories .series > h3.st[data-ml], #stories .series >
     folding = Promise.race([an.finished.catch(() => {}), new Promise(r => setTimeout(r, 700))]).then(end);
     return folding;
   }
-  function hideNow() { pan.getAnimations().forEach(x => x.cancel()); inner.getAnimations().forEach(x => x.cancel()); pan.hidden = true; view.classList.remove("realing"); cancelAnimationFrame(raf); folding = null; }
+  function hideNow() {
+    pan.getAnimations({ subtree: true }).forEach(x => x.cancel()); pan.hidden = true; view.classList.remove("realing");
+    cancelAnimationFrame(raf); folding = null; if (frame) frame.style.visibility = ""; cmp.style.transformOrigin = ""; pan.style.overflow = "";
+  }
+  // inside the design viewer: the design card itself lifts off and glides into the slider (a shared-element move,
+  // transform + opacity only, so phones keep 60 fps), the page darkens behind it, then the real thread wipes across.
+  // Back reverses it: the thread pulls away and the card glides home into the viewer.
+  const frame = document.getElementById("v-frame"), txt = pan.querySelector(".first-txt"), xb = document.getElementById("v-real-x");
+  const seen = b => b && b.width > 20 && b.bottom > 40 && b.top < innerHeight - 40;
+  const onto = (a, b) => `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+  function morphIn() {
+    const a = frame ? frame.getBoundingClientRect() : null;
+    pan.hidden = false; pan.scrollTop = 0; view.classList.add("realing"); set(100);
+    xb.focus({ preventScroll: true });
+    if (still.matches || !pan.animate || !seen(a)) { if (!still.matches && pan.animate) pan.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: EASE }); sweep(); return; }
+    const b = cmp.getBoundingClientRect();
+    frame.style.visibility = "hidden"; cmp.style.transformOrigin = "0 0"; pan.style.overflow = "hidden";
+    pan.animate([{ backgroundColor: "rgba(0,0,0,0)" }, { backgroundColor: "rgb(0,0,0)" }], { duration: 460, easing: "ease-out" });
+    cmp.animate([{ transform: onto(a, b), boxShadow: "0 0 0 0 rgba(0,0,0,0)" }, { transform: "none" }], { duration: 640, easing: EASE });
+    [...txt.children].forEach((c, i) => c.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 560, delay: 200 + i * 55, easing: EASE, fill: "backwards" }));
+    xb.animate([{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], { duration: 360, delay: 280, easing: EASE, fill: "backwards" });
+    clearTimeout(morphIn.t); morphIn.t = setTimeout(() => { if (!pan.hidden) sweep(); }, 420);
+    setTimeout(() => { pan.style.overflow = ""; }, 660);
+  }
+  function morphOut() {
+    if (folding) return folding;
+    clearTimeout(morphIn.t);
+    const a = frame ? frame.getBoundingClientRect() : null, b = cmp.getBoundingClientRect();
+    let main;
+    if (still.matches || !pan.animate) return Promise.resolve();
+    if (!seen(a) || !seen(b)) main = pan.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(18px)" }], { duration: 260, easing: "ease-in", fill: "forwards" });
+    else {
+      touched = true; cancelAnimationFrame(raf);                             // the real thread pulls back to the preview as it flies
+      const p0 = parseFloat(cmp.style.getPropertyValue("--p")) || 42, t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / 360); set(p0 + (100 - p0) * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+      [...txt.children, xb].forEach(c => c.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(10px)" }], { duration: 180, easing: "ease-in", fill: "forwards" }));
+      pan.animate([{ backgroundColor: "rgb(0,0,0)" }, { backgroundColor: "rgba(0,0,0,0)" }], { duration: 420, delay: 120, easing: "ease-in-out", fill: "forwards" });
+      cmp.style.transformOrigin = "0 0"; pan.style.overflow = "hidden";
+      main = cmp.animate([{ transform: "none" }, { transform: onto(a, b) }], { duration: 560, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
+    }
+    folding = Promise.race([main.finished.catch(() => {}), new Promise(r => setTimeout(r, 800))]).then(() => { folding = null; });
+    return folding;
+  }
   function openPanel(el, r) { from = el && el.nodeType === 1 ? el : btn; fromBox = ok(r); pan.hidden = false; pan.scrollTop = 0; view.classList.add("realing"); sweep(); grow(); document.getElementById("v-real-x").focus({ preventScroll: true }); }
-  function closePanel(back) { if (pan.hidden || folding) return; fold().then(() => { hideNow(); if (back) btn.focus({ preventScroll: true }); }); }
+  function closePanel(back) { if (pan.hidden || folding) return; morphOut().then(() => { hideNow(); if (back) btn.focus({ preventScroll: true }); }); }
   window.kadhaRealClose = () => hideNow();
   const warm = () => pan.querySelectorAll("img").forEach(im => { im.loading = "eager"; if (im.decode) im.decode().catch(() => {}); });   // ready before it opens: no stall mid-animation
   if (document.readyState === "complete") setTimeout(warm, 1500); else addEventListener("load", () => setTimeout(warm, 1500), { once: true });
   window.kadhaRealShow = (el, r) => { view.dataset.direct = "1"; openPanel(el, r); document.getElementById("v-x").focus({ preventScroll: true }); };   // just the real piece: one close button                       // straight from the home page
   window.kadhaRealHide = () => fold().then(hideNow);
-  btn.addEventListener("click", () => openPanel(btn, null));
+  btn.addEventListener("click", () => { if (pan.hidden) morphIn(); });
+  // the first showing of the panel costs a few frames (its photos get painted for the first time), so paint it once,
+  // invisibly, as soon as a made design is on screen: the real open is then smooth from the first frame
+  let primed = false;
+  new MutationObserver(() => {
+    if (primed || btn.hidden || !pan.hidden) return; primed = true;
+    setTimeout(() => {
+      if (!pan.hidden || !view.open) { primed = false; return; }
+      Object.assign(pan.style, { opacity: ".002", pointerEvents: "none" }); pan.hidden = false; 
+      requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!view.classList.contains("realing")) pan.hidden = true;
+        pan.style.opacity = ""; pan.style.pointerEvents = "";
+      })));
+    }, 900);
+  }).observe(btn, { attributes: true, attributeFilter: ["hidden"] });
   document.getElementById("v-real-x").addEventListener("click", () => { if (view.dataset.direct && window.kadhaClose) window.kadhaClose(); else closePanel(true); });
   view.addEventListener("cancel", e => { if (!pan.hidden && !view.dataset.direct) { e.preventDefault(); closePanel(true); } });   // Esc steps back to the design first
   view.addEventListener("close", () => { if (view.open) return; hideNow(); delete view.dataset.direct; });   // ignore a late event once it has reopened
@@ -2912,7 +2974,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   // 3D hoodie (js/hoodie3d.js + 3d/hoodie.glb, about 2.3 MB): loaded the first time someone looks at designs closely, and kept.
   // Until it is ready, or if the device can't do WebGL, the drawn hoodie above stays in place.
   const prev = $("pk-prev"), h3dHost = $("pk-3d"), h3dLoad = $("pk-load"), zoomB = $("pk-zoom");
-  let h3d = null, h3dP = null;
+  let h3d = null, h3dP = null; const shots = new Map();
   const canGL = (() => { try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (_) { return false; } })();
   function load3D() {
     if (h3dP || !canGL) return h3dP;
@@ -3008,12 +3070,28 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
       const d = D[it.id];
       const cOpt = Object.keys(COLS).map(k => `<option value="${k}"${k === it.c ? " selected" : ""}>${COLS[k]}</option>`).join("");
       const sOpt = SIZES.map(k => `<option${k === it.s ? " selected" : ""}>${k}</option>`).join("");
-      return `<li class="bl" data-i="${i}"><div class="bl-th">${hoodie(it.c, d.src)}</div>
+      const sh = shots.get(d.src + "|" + it.c);
+      return `<li class="bl" data-i="${i}"><div class="bl-th${sh ? " is3d" : ""}" data-k="${esc(d.src + "|" + it.c)}">${sh ? `<img src="${sh}" alt="" width="88" height="95">` : hoodie(it.c, d.src)}</div>
 <div class="bl-n"><b>${esc(d.name)}</b><span>${esc(d.series || "Kadha")}</span></div>
 <div><div class="bl-p">£${PRICE * it.q}</div><button class="bl-x" type="button" data-a="rm">Remove</button></div>
 <div class="bl-o"><select data-a="c" aria-label="Hoodie colour for ${esc(d.name)}">${cOpt}</select><select data-a="s" aria-label="Size for ${esc(d.name)}">${sOpt}</select>
 <span class="bl-q"><button type="button" data-a="dn" aria-label="One fewer"${it.q <= 1 ? " disabled" : ""}>&minus;</button><output aria-live="polite">${it.q}</output><button type="button" data-a="up" aria-label="One more"${it.q >= MAXQ ? " disabled" : ""}>+</button></span></div></li>`;
     }).join("");
+    thumbs();
+  }
+  // bag thumbnails: still pictures of the same 3D hoodie, made by the picker's viewer (drawn hoodie until they are ready)
+  function thumbs() {
+    if (!canGL) return;
+    const want = [...list.querySelectorAll(".bl-th:not(.is3d)")]; if (!want.length) return;
+    load3D().then(v => { if (!v) return;
+      want.forEach(th => { const k = th.dataset.k, [src, c] = [k.slice(0, k.lastIndexOf("|")), k.slice(k.lastIndexOf("|") + 1)];
+        v.snapshot(src, c, 176, 190).then(url => { if (!url) return; shots.set(k, url);
+          list.querySelectorAll(".bl-th:not(.is3d)").forEach(el => { if (el.dataset.k !== k) return;
+            const im = new Image(88, 95); im.alt = ""; im.src = url; im.className = "bl-in";
+            el.replaceChildren(im); el.classList.add("is3d"); });
+        });
+      });
+    });
   }
   function openBag(from) {
     bagFrom = from || null; render(); view("wa"); $("bg-undo").hidden = true;
