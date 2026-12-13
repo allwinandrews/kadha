@@ -594,13 +594,14 @@ footer .fgrid{grid-template-columns:minmax(0,1fr) auto}
 .v-realbtn[hidden]{display:none}
 .v-realbtn i{width:8px;height:8px;border-radius:50%;background:var(--flame);box-shadow:0 0 0 4px rgba(242,61,28,.18)}
 @media (hover:hover){.v-realbtn:hover{background:rgba(242,61,28,.18)}}
-.v-real{position:absolute;inset:0;z-index:4;overflow:auto;overscroll-behavior:contain;background:#000;animation:vrin .35s cubic-bezier(.2,.8,.2,1)}
+.v-real{position:absolute;inset:0;z-index:4;overflow:auto;overscroll-behavior:contain;background:#000}
 .v-real[hidden]{display:none}
 @keyframes vrin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .v-real .first-in{max-width:1000px;margin:0 auto;padding:72px 24px 48px}
 .v-real .cmp{width:min(100%,460px,calc(78dvh * 720 / 1056))}
 .v-real h2{font-size:clamp(30px,4vw,46px)}
 .v-real-x{position:absolute;top:16px;left:16px;z-index:5}
+.view[data-direct] .v-stage{visibility:hidden}.view[data-direct] .v-real-x{display:none}
 dialog.view .v-x{z-index:6}
 @media (prefers-reduced-motion:reduce){.v-real{animation:none}}
 @media (max-width:860px){
@@ -1754,7 +1755,8 @@ body.rbar-up .fab{transform:scale(.4) translateY(40px);opacity:0;pointer-events:
     open(cs, i);
   }
   // other parts of the page (the footer wall) open a design from their own tile; the drum behind turns to it too
-  window.kadhaOpen = (c, from) => { const C = c && c._cyl; if (!C || busy || view.open) return; spinTo(c); open(C.cs, C.cs.indexOf(c), from); };
+  window.kadhaOpen = (c, from, real) => { const C = c && c._cyl; if (!C || busy || view.open) return; if (!real) spinTo(c); open(C.cs, C.cs.indexOf(c), from, real); };
+  window.kadhaClose = () => close();
   // Masterpieces artist tabs: the current reel spins away and fades, the next artist's reel spins in and settles;
   // the underline slides to the new tab and the section eases to its new height. Sticky-bar artist links open the tab.
   if (TAB) {
@@ -1853,8 +1855,13 @@ body.rbar-up .fab{transform:scale(.4) translateY(40px);opacity:0;pointer-events:
     const an = f.animate(kf, { duration: back ? 420 : 600, easing: back ? "cubic-bezier(.4,0,.2,1)" : "cubic-bezier(.2,.8,.2,1)" });
     return guard(an, back ? 420 : 600).then(() => f);
   }
-  function open(cs, i, from) {
+  function open(cs, i, from, real) {
     list = cs; idx = i; card = cs[i]; fill(card); openFrom = from || null;
+    if (real && window.kadhaRealShow) {                                          // "See it up close": the real piece grows straight out of what was tapped
+      const r0 = openFrom ? openFrom.getBoundingClientRect() : null;            // read before the page locks (the lock moves it)
+      view.classList.remove("in", "out"); view.showModal(); size(); if (window.KS) KS.zoomIn();
+      view.classList.add("in"); window.kadhaRealShow(openFrom, r0); return;
+    }
     const src0 = openFrom || faceOf(card), cb = cardBox(src0);
     view.classList.remove("in", "out"); view.showModal(); size(); if (window.KS) KS.zoomIn();
     src0.classList.add("opened"); frame.style.visibility = "hidden";
@@ -1871,6 +1878,11 @@ body.rbar-up .fab{transform:scale(.4) translateY(40px);opacity:0;pointer-events:
   let closing = false;
   function close(toCard = true) {
     if (closing || !view.open) return; closing = true; if (window.KS) KS.zoomOut();
+    if (view.dataset.direct && window.kadhaRealHide) {                           // opened straight on the real piece: fold it back into where it came from
+      view.classList.remove("in"); view.classList.add("out");
+      window.kadhaRealHide().then(() => { view.close(); view.classList.remove("out"); closing = false; });   // keep openFrom: focus returns to it
+      return;
+    }
     const c = card, cf = openFrom || faceOf(card), from = frame.getBoundingClientRect();
     setZoom(false); view.classList.remove("in");
     const done = () => { document.querySelectorAll(".cyl .opened, .fw .opened").forEach(x => x.classList.remove("opened")); view.classList.remove("out"); closing = false; openFrom = null; };
@@ -2379,13 +2391,41 @@ document.querySelectorAll("#stories .series > h3.st[data-ml], #stories .series >
     const step = t => { if (touched) return; const k = Math.max(0, Math.min(1, (t - t0) / D)), e = 1 - Math.pow(1 - k, 3); set(from + (to - from) * e); if (k < 1) raf = requestAnimationFrame(step); };
     set(from); raf = requestAnimationFrame(step);
   }
-  function openPanel() { pan.hidden = false; pan.scrollTop = 0; view.classList.add("realing"); sweep(); document.getElementById("v-real-x").focus({ preventScroll: true }); }
-  function closePanel(back) { if (pan.hidden) return; pan.hidden = true; view.classList.remove("realing"); cancelAnimationFrame(raf); if (back) btn.focus({ preventScroll: true }); }
-  window.kadhaRealClose = () => closePanel(false);
-  btn.addEventListener("click", openPanel);
-  document.getElementById("v-real-x").addEventListener("click", () => closePanel(true));
-  view.addEventListener("cancel", e => { if (!pan.hidden) { e.preventDefault(); closePanel(true); } });   // Esc steps back to the design first
-  view.addEventListener("close", () => closePanel(false));
+  // the panel grows out of whatever opened it (a clip that widens from that box: nothing stretches) and folds back into it
+  const EASE = "cubic-bezier(.2,.8,.2,1)", inner = pan.querySelector(".first-in");
+  let from = null, fromBox = null, folding = null;
+  const ok = b => b && b.width && b.bottom > 0 && b.top < innerHeight ? b : null;
+  const box = el => fromBox || (el && el.isConnected ? ok(el.getBoundingClientRect()) : null);   // a box saved before the page locked wins
+  const clip = b => `inset(${Math.max(0, b.top)}px ${Math.max(0, innerWidth - b.right)}px ${Math.max(0, innerHeight - b.bottom)}px ${Math.max(0, b.left)}px round 18px)`;
+  const FULL = "inset(0px 0px 0px 0px round 0px)", MID = "inset(46% 46% 46% 46% round 18px)";
+  function grow() {
+    if (still.matches || !pan.animate) return;
+    const b = box(from);
+    pan.animate([{ clipPath: b ? clip(b) : MID, opacity: b ? 1 : 0 }, { clipPath: FULL, opacity: 1 }], { duration: 640, easing: EASE });
+    inner.animate([{ opacity: 0, transform: "translateY(28px) scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 620, delay: 140, easing: EASE, fill: "backwards" });
+  }
+  function fold() {
+    if (folding) return folding;
+    if (still.matches || !pan.animate) return Promise.resolve();
+    const b = box(from);
+    inner.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.98)" }], { duration: 220, easing: "ease-out", fill: "forwards" });
+    const an = pan.animate([{ clipPath: FULL, opacity: 1 }, { clipPath: b ? clip(b) : MID, opacity: b ? .9 : 0 }], { duration: 460, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
+    const end = () => { folding = null; };
+    folding = Promise.race([an.finished.catch(() => {}), new Promise(r => setTimeout(r, 700))]).then(end);
+    return folding;
+  }
+  function hideNow() { pan.getAnimations().forEach(x => x.cancel()); inner.getAnimations().forEach(x => x.cancel()); pan.hidden = true; view.classList.remove("realing"); cancelAnimationFrame(raf); folding = null; }
+  function openPanel(el, r) { from = el && el.nodeType === 1 ? el : btn; fromBox = ok(r); pan.hidden = false; pan.scrollTop = 0; view.classList.add("realing"); sweep(); grow(); document.getElementById("v-real-x").focus({ preventScroll: true }); }
+  function closePanel(back) { if (pan.hidden || folding) return; fold().then(() => { hideNow(); if (back) btn.focus({ preventScroll: true }); }); }
+  window.kadhaRealClose = () => hideNow();
+  const warm = () => pan.querySelectorAll("img").forEach(im => { im.loading = "eager"; if (im.decode) im.decode().catch(() => {}); });   // ready before it opens: no stall mid-animation
+  if (document.readyState === "complete") setTimeout(warm, 1500); else addEventListener("load", () => setTimeout(warm, 1500), { once: true });
+  window.kadhaRealShow = (el, r) => { view.dataset.direct = "1"; openPanel(el, r); document.getElementById("v-x").focus({ preventScroll: true }); };   // just the real piece: one close button                       // straight from the home page
+  window.kadhaRealHide = () => fold().then(hideNow);
+  btn.addEventListener("click", () => openPanel(btn, null));
+  document.getElementById("v-real-x").addEventListener("click", () => { if (view.dataset.direct && window.kadhaClose) window.kadhaClose(); else closePanel(true); });
+  view.addEventListener("cancel", e => { if (!pan.hidden && !view.dataset.direct) { e.preventDefault(); closePanel(true); } });   // Esc steps back to the design first
+  view.addEventListener("close", () => { if (view.open) return; hideNow(); delete view.dataset.direct; });   // ignore a late event once it has reopened
   pan.addEventListener("keydown", e => { if (e.key !== "Escape" && e.key !== "Tab") e.stopPropagation(); });   // arrows move the slider, not to the next design
   const card = document.querySelector('#stories .card[data-real="chaathan"]'), res = document.getElementById("first-res");
   if (res) res.addEventListener("click", () => { if (card && window.kadhaReserve) window.kadhaReserve(card, res); });
@@ -2443,7 +2483,7 @@ document.querySelectorAll("#stories .series > h3.st[data-ml], #stories .series >
       io.observe(rl);
     } else rl.classList.add("in");
     const card = document.querySelector('#stories .card[data-real="chaathan"]');
-    const upClose = from => { if (!card || !window.kadhaOpen) return; window.kadhaOpen(card, from); setTimeout(() => { const b = document.getElementById("v-realbtn"); if (b && !b.hidden) b.click(); }, 380); };
+    const upClose = from => { if (card && window.kadhaOpen) window.kadhaOpen(card, from, true); };
     document.getElementById("rl-see").addEventListener("click", e => upClose(e.currentTarget));
     rl.querySelectorAll(".rl-det figure").forEach(f => { f.addEventListener("click", () => upClose(f)); f.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); upClose(f); } }); });
     document.getElementById("rl-res").addEventListener("click", e => { if (card && window.kadhaReserve) window.kadhaReserve(card, e.currentTarget); });
