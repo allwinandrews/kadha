@@ -225,6 +225,7 @@ dialog.view.out .v-x,dialog.view.out .v-nav{opacity:0}
 .v-frame{position:relative;flex:none;width:300px;height:450px;overflow:hidden;border:6px solid #222;background:#111;box-shadow:0 30px 80px rgba(0,0,0,.9);cursor:zoom-in;touch-action:pan-y}
 .v-frame.z{cursor:zoom-out;touch-action:none}
 .v-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;transition:transform .35s ease;user-select:none;-webkit-user-drag:none}
+.v-frame img.dz{object-fit:contain}   /* one frame shape for every design: an odd-shaped one fits inside, never cropped */
 .v-frame.z img{transition:none}
 .v-info{opacity:0;transform:translateY(16px);transition:opacity .4s ease .15s,transform .4s ease .15s}
 dialog.view.in .v-info{opacity:1;transform:none}
@@ -246,6 +247,8 @@ dialog.view.in .v-info{opacity:1;transform:none}
  .v-info{display:grid;grid-template-columns:1fr auto;align-items:end;gap:6px 14px}
  .v-kicker{grid-column:1/-1}
  .v-name{font-size:30px;margin:2px 0 0}
+ .v-name.long{font-size:24px;line-height:1.1}
+ .v-name.long + .v-ml{font-size:14px;line-height:1.35}
  .v-ml{font-size:16px;margin:0;grid-column:1}
  .v-enq{grid-column:2;grid-row:2/4;padding:12px 16px}
  .v-tip{display:none}
@@ -2175,23 +2178,40 @@ dialog.kd,#view{overscroll-behavior:contain}
   }
   const pic = view.querySelector(".v-pic");
   function size() {                                                             // fit the design inside its area, never cropped
+    if (view.open && (infoFor !== list || infoW !== innerWidth)) holdInfo();      // same picture size for every design in this set
     const b = pic.getBoundingClientRect(); if (!b.width || !b.height) return;
     let w = b.width, h = w / ar; if (h > b.height) { h = b.height; w = h * ar; }
     frame.style.width = Math.floor(w) + "px"; frame.style.height = Math.floor(h) + "px";
   }
-  addEventListener("resize", () => { if (view.open) size(); });
+  let infoFor = null, infoW = 0;
+  function holdInfo() {
+    const info = view.querySelector(".v-info"); if (!info.offsetHeight) return;   // not laid out yet: try again on the next fit
+    infoFor = list; infoW = innerWidth; info.style.minHeight = "";
+    if (innerWidth > 820 || list.length < 2) return;                              // side by side on wider screens: nothing to hold
+    const n = $("v-name"), m = $("v-ml"), k = $("v-kicker"), keep = [n.textContent, m.textContent, k.textContent];
+    let hi = 0;
+    for (const c of list) {
+      n.textContent = c.querySelector("h3").textContent.trim(); n.classList.toggle("long", n.textContent.length > 18); m.textContent = (c.querySelector(".ml") || {}).textContent || ""; k.textContent = seriesOf(c);
+      hi = Math.max(hi, info.offsetHeight);
+    }
+    [n.textContent, m.textContent, k.textContent] = keep; n.classList.toggle("long", n.textContent.length > 18);
+    info.style.minHeight = hi + "px";
+  }
+  addEventListener("resize", () => { if (view.open) { if (infoW !== innerWidth) holdInfo(); size(); } });
+  // the picture area changes height when a longer name or a second Malayalam line wraps below it: refit, so it never covers the text
+  if ("ResizeObserver" in window) { let rq = 0; new ResizeObserver(() => { if (!view.open) return; cancelAnimationFrame(rq); rq = requestAnimationFrame(size); }).observe(pic); }
   const seriesOf = c => { const el = c.closest(".grid").previousElementSibling; return el && el.classList.contains("series") ? (el.dataset.name || el.querySelector(".st").textContent.trim()) : ""; };
   const key = c => c.querySelector("img").getAttribute("src").replace(/\?.*$/, "").replace(/^.*\//, "");
   function fill(c) {
     const im = c.querySelector("img");
-    ar = (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 0.678; size();
+    size();
     vImg.src = im.getAttribute("src"); vImg.alt = im.alt;                       // the small image shows at once
     const big = new Image(); big.src = "img/zoom/" + key(c).replace(/\.\w+$/, ".webp") + "?v=21";
     big.onload = () => { if (card === c) vImg.src = big.src; };                  // then the sharp one
     $("v-realbtn").hidden = !c.dataset.real;                                      // a made design: "See the real piece" opens the slider + close-ups
     if (window.kadhaRealClose) window.kadhaRealClose();
     $("v-kicker").textContent = seriesOf(c);
-    $("v-name").textContent = c.querySelector("h3").textContent.trim();
+    $("v-name").textContent = c.querySelector("h3").textContent.trim(); $("v-name").classList.toggle("long", $("v-name").textContent.length > 18);   // a long name sets smaller, so it doesn't eat the picture
     $("v-ml").textContent = (c.querySelector(".ml") || {}).textContent || "";
     let af = $("v-after"); if (!af) { af = document.createElement("p"); af.id = "v-after"; af.className = "v-after"; $("v-ml").after(af); }
     af.textContent = c.dataset.after || ""; af.hidden = !c.dataset.after;          // renamed masterpieces keep their painting's title here
@@ -3121,7 +3141,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   const canGL = (() => { try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (_) { return false; } })();
   function load3D() {
     if (h3dP || !canGL) return h3dP;
-    h3dP = import("./js/hoodie3d.js?v=3").then(m => m.createHoodieViewer(h3dHost, { modelUrl: "3d/hoodie.glb?v=1", onZoom: z => zoomed(z),
+    h3dP = import("./js/hoodie3d.js?v=4").then(m => m.createHoodieViewer(h3dHost, { modelUrl: "3d/hoodie.glb?v=1", onZoom: z => zoomed(z),
       onStatus: f => { h3dLoad.style.setProperty("--p", Math.max(8, Math.round(f * 100)) + "%"); } }))
       .then(v => { h3d = v; h3dLoad.classList.remove("on"); if (pick.open && cur) show3D(); else v.pause(); return v; })
       .catch(e => { h3dLoad.classList.remove("on"); h3dP = null; try { console.warn("3D preview unavailable", e); } catch (_) {} return null; });
