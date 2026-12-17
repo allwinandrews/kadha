@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https://docs.google.com; form-action 'none'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' blob: https://docs.google.com; form-action 'none'; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Kadha · Every story, stitched</title>
 <meta name="description" content="Original embroidered designs from every kind of story: folklore, myth, cinema, legends, the wild and art. Rooted in Kerala. Small numbered runs.">
@@ -795,7 +795,7 @@ dialog#pick.out{animation:kd-out .3s cubic-bezier(.4,0,.2,1) forwards}
 .pk-sz label:hover{border-color:var(--mute)}
 .pk-sz input:checked+label{background:var(--ink);border-color:var(--ink);color:#000}
 .pk-sz input:focus-visible+label{outline:2px solid var(--flame);outline-offset:2px}
-.pk-f.bad .pk-sz label{border-color:var(--flame)}
+.pk-f.bad .pk-sz label,.pk-f.bad .pk-sw label{border-color:var(--flame)}
 .pk-f.bad{animation:pk-shake .4s}
 @keyframes pk-shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .pk-note{margin:8px 0 0;color:var(--mute);font-size:13px}
@@ -1161,7 +1161,7 @@ dialog.kd,#view{overscroll-behavior:contain}
  </div>
  <div class="series" id="s-cinema"><h3 class="serif st" data-ml="വെള്ളിത്തിര">Cinephile</h3></div>
  <div class="grid">
-  <article class="card" data-d="spadikam"><img src="img/spadikam.webp?v=20" alt="Spadikam embroidery design" loading="lazy"><div><h3 class="serif">Spadikam</h3><div class="ml">സ്ഫടികം</div></div></article>
+  <article class="card" data-d="spadikam"><img src="img/spadikam.webp?v=22" alt="Spadikam embroidery design" loading="lazy"><div><h3 class="serif">Spadikam</h3><div class="ml">സ്ഫടികം</div></div></article>
   <article class="card" data-d="defiance"><img src="img/defiance.webp?v=20" alt="Karnan Napoleon Bhagat Singh embroidery design" loading="lazy"><div><h3 class="serif">Karnan Napoleon Bhagat Singh</h3><div class="ml">കർണൻ നെപ്പോളിയൻ ഭഗത് സിംഗ്</div></div></article>
  </div>
  <div class="series" id="s-wild"><h3 class="serif st" data-ml="വേട്ട">Apex</h3></div>
@@ -1693,7 +1693,7 @@ dialog.kd,#view{overscroll-behavior:contain}
   deck.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { hover = false; resume(); } });
   const keyOf = c => c.it.src.replace(/\?.*$/, "").replace(/^.*\//, "").replace(/\.\w+$/, "");
   // each design's sewing is a short pre-recorded video (sv/NAME.webm|mp4): no stitch data is published
-  const SV = "1";
+  const SV = "2";
   function vid(k) {
     const v = document.createElement("video"); v.className = "sew"; v.muted = v.defaultMuted = true; v.playsInline = true;
     v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.setAttribute("aria-hidden", "true"); v.disablePictureInPicture = true; v.preload = "auto";
@@ -2206,7 +2206,7 @@ dialog.kd,#view{overscroll-behavior:contain}
     const im = c.querySelector("img");
     size();
     vImg.src = im.getAttribute("src"); vImg.alt = im.alt;                       // the small image shows at once
-    const big = new Image(); big.src = "img/zoom/" + key(c).replace(/\.\w+$/, ".webp") + "?v=21";
+    const big = new Image(); big.src = "img/zoom/" + key(c).replace(/\.\w+$/, ".webp") + "?v=22";
     big.onload = () => { if (card === c) vImg.src = big.src; };                  // then the sharp one
     $("v-realbtn").hidden = !c.dataset.real;                                      // a made design: "See the real piece" opens the slider + close-ups
     if (window.kadhaRealClose) window.kadhaRealClose();
@@ -2977,7 +2977,7 @@ document.querySelectorAll("#stories .series > h3.st[data-ml], #stories .series >
    <div class="pk-k" id="pk-k"></div>
    <h3 class="serif pk-name" id="pk-name"></h3>
    <div class="pk-ml" id="pk-ml" lang="ml"></div>
-   <p class="pk-spec">A 10 &times; 15 in embroidered patch on the back of a heavyweight hoodie. It fixes on with press studs, so it comes off for washing.</p>
+   <p class="pk-spec">A 10 &times; 15 in embroidered story in a black border on the back of a heavyweight hoodie. Ten press studs in the border hold it on, so you can swap the story or take it off to wash.</p>
    <fieldset class="pk-f"><legend>Hoodie <span id="pk-cn">Black</span></legend>
     <div class="pk-ch pk-sw">
      <input type="radio" name="pk-c" id="pk-c-black" value="black" checked><label for="pk-c-black" style="--sw:#241e1e" title="Black"><span class="sr">Black</span></label>
@@ -3141,7 +3141,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   const canGL = (() => { try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (_) { return false; } })();
   function load3D() {
     if (h3dP || !canGL) return h3dP;
-    h3dP = import("./js/hoodie3d.js?v=11").then(m => m.createHoodieViewer(h3dHost, { modelUrl: "3d/hoodie.glb?v=1", onZoom: z => zoomed(z),
+    h3dP = import("./js/hoodie3d.js?v=13").then(m => m.createHoodieViewer(h3dHost, { modelUrl: "3d/hoodie.glb?v=1", onZoom: z => zoomed(z),
       onStatus: f => { h3dLoad.style.setProperty("--p", Math.max(8, Math.round(f * 100)) + "%"); } }))
       .then(v => { h3d = v; h3dLoad.classList.remove("on"); if (pick.open && cur) show3D(); else v.pause(); return v; })
       .catch(e => { h3dLoad.classList.remove("on"); h3dP = null; try { console.warn("3D preview unavailable", e); } catch (_) {} return null; });
@@ -3193,6 +3193,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   pkAdd.addEventListener("click", () => {
     if (!cur) return;
     const s = size();
+    if (!document.querySelector('input[name="pk-c"]:checked')) { const cf = $("pk-c-black").closest("fieldset"); cf.classList.remove("bad"); void cf.offsetWidth; cf.classList.add("bad"); cf.addEventListener("animationend", () => cf.classList.remove("bad"), { once: true }); note.classList.add("bad"); note.textContent = "Choose a hoodie colour first."; $("pk-c-black").focus(); return; }
     if (!s) { szf.classList.remove("bad"); void szf.offsetWidth; szf.classList.add("bad"); note.classList.add("bad"); note.textContent = "Choose a size first."; const f = document.querySelector('input[name="pk-s"]'); if (f) f.focus(); return; }
     items.push({ id: cur.id, c: colour(), s, q: 1 }); merge(); save(); badge(true);
     fly();
@@ -3289,12 +3290,21 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
     window.kadhaBindView = (id, cardCol) => {                              // a design opened or changed in the detail page
       const d = D[id]; if (!d) return;
       const fresh = !cur || cur.id !== id; cur = d; opener = null;
-      if (!userCol && cardCol) { const r = document.querySelector('input[name="pk-c"][value="' + cardCol + '"]'); if (r) r.checked = true; }
-      $("pk-cn").textContent = COLS[colour()];
+      $("pk-cn").textContent = document.querySelector('input[name="pk-c"]:checked') ? COLS[colour()] : "Choose a colour";
       if (fresh) { pkDone.classList.remove("on"); pkAdd.textContent = "Add to bag"; szf.classList.remove("bad"); note.classList.remove("bad"); note.textContent = "Boxy, roomy fit. Between sizes? Go one down."; }
     };
     window.kadhaH3D = () => load3D();
     window.kadhaColour = () => colour();
+    // the design view never shows a colour as chosen; a colour the visitor picked is remembered and comes back on the hoodie view
+    let picked = "";
+    window.kadhaColourShown = (show, col) => {
+      const rs = [...document.querySelectorAll('input[name="pk-c"]')], on = rs.find(x => x.checked);
+      if (on && userCol) picked = on.value;
+      if (show && !on) { const r = rs.find(x => x.value === (userCol && picked ? picked : (col || "black"))); if (r) r.checked = true; }
+      if (!show) rs.forEach(x => { x.checked = false; });
+      $("pk-cn").textContent = rs.some(x => x.checked) ? COLS[colour()] : "Choose a colour";
+      if (rs.some(x => x.checked)) { note.classList.remove("bad"); note.textContent = "Boxy, roomy fit. Between sizes? Go one down."; }
+    };
   })();
   window.kadhaPick = (id, from, c) => { const r = c && pick.querySelector('input[name="pk-c"][value="' + c + '"]'); if (r) r.checked = true; openPick(id, from); };   // opens on the colour that was showing
   list.addEventListener("click", e => {
@@ -3389,7 +3399,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
 (function () {
   const st = document.getElementById("stories"); if (!st) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const COLS = ["black", "grey", "orange"], V = "2", url = (id, c) => "img/hv/" + id + "-" + c + ".webp?v=" + V;
+  const COLS = ["black", "grey", "orange"], V = "4", url = (id, c) => "img/hv/" + id + "-" + c + ".webp?v=" + V;
   try { localStorage.removeItem("kadha-view"); } catch (_) {}
   const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5c-2 .6-3.3 2.2-3.6 4.5L3 10l1.5 5 2-1v7h11v-7l2 1 1.5-5-2.4-2C18.3 5.7 17 4.1 15 3.5c-.6 1.3-1.7 2-3 2s-2.4-.7-3-2z"/><rect x="9.5" y="10" width="5" height="6.5" rx=".6"/></svg>';
   const els = () => [...st.querySelectorAll(".card[data-d], .cyl-face")];
@@ -3518,10 +3528,10 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   const colour = () => (window.kadhaColour ? window.kadhaColour() : "black");
   const cur = () => { const c = window.kadhaCurrent && window.kadhaCurrent(); return c && c.dataset.d; };
   const nm = () => (document.getElementById("v-name").textContent || "this design").trim();
-  const big = (id, c) => "img/hv/" + id + "-" + c + "-l.webp?v=1";
+  const big = (id, c) => "img/hv/" + id + "-" + c + "-l.webp?v=3";
   function label(on) { b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? "Show the " + nm() + " design" : "Show " + nm() + " on a hoodie"); b.title = on ? "Show the design" : "See it on a hoodie"; }
   let shown = "";
-  const small = (id, c) => "img/hv/" + id + "-" + c + ".webp?v=2";
+  const small = (id, c) => "img/hv/" + id + "-" + c + ".webp?v=4";
   function load(id) {                                                       // the small picture (usually already loaded by the card) at once, the sharp one when it arrives
     const c = colour(), u = big(id, c); if (shown === u) return; shown = u;
     const n = new Image(); n.src = u;
@@ -3534,7 +3544,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
     const id = cur(); if (!id) return;
     if (window.kadhaBindView) window.kadhaBindView(id, window.kadhaCardColour ? window.kadhaCardColour(id) : "black");   // colour, size, Add to bag follow
     let on = !!(window.kadhaIsOnHoodie && window.kadhaIsOnHoodie(id));
-    if (!on && view.open && browsing && frame.classList.contains("hvon") && window.kadhaSetHoodie) { on = true; window.kadhaSetHoodie(id, true); }   // looking at hoodies: the next design shows on one too
+    if (window.kadhaColourShown) window.kadhaColourShown(on, window.kadhaCardColour ? window.kadhaCardColour(id) : "black");
     if (on) load(id);
     frame.classList.add("hvsnap"); frame.classList.toggle("hvon", on); label(on);
     if (on && window.kadhaSetCardColour) window.kadhaSetCardColour(id, colour());   // the card shows what you are looking at
@@ -3546,7 +3556,8 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   new MutationObserver(sync).observe(vImg, { attributes: true, attributeFilter: ["src"] });
   new MutationObserver(() => { if (view.open) { browsing = false; sync(); browsing = true; } else { browsing = false; hide3D(); } }).observe(view, { attributes: true, attributeFilter: ["open"] });
   b.addEventListener("pointerdown", () => { const id = cur(); if (id) load(id); });   // start fetching on press
-  // choosing a colour shows it: on the hoodie straight away (turning the design onto the hoodie if it wasn't)
+  // choosing a colour shows it: on the hoodie straight away, turning the design onto the hoodie if it wasn't.
+  // (The design view itself starts with no colour chosen: see kadhaColourShown.)
   document.addEventListener("change", e => {
     if (e.target.name !== "pk-c" || !view.open) return;
     const id = cur(); if (!id) return;
@@ -3560,6 +3571,10 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
     const on = !frame.classList.contains("hvon");
     if (window.kadhaZoomOut) window.kadhaZoomOut();                           // flip from the whole picture, not a zoomed corner
     vImg.style.transition = ""; vImg.style.transform = ""; h.style.transition = ""; h.style.transform = "";
+    if (!on && v3 && frame.classList.contains("is3d") && v3.returnToBack) {   // turned or zoomed in 3D: glide back to the plain back view first
+      b.classList.add("busy"); await v3.returnToBack(); b.classList.remove("busy");
+    }
+    if (window.kadhaColourShown) window.kadhaColourShown(on, window.kadhaCardColour ? window.kadhaCardColour(id) : "black");
     if (on) {
       load(id);
       if (!h.complete) { b.classList.add("busy"); await Promise.race([h.decode().catch(() => {}), new Promise(r => setTimeout(r, 4000))]); b.classList.remove("busy"); }
