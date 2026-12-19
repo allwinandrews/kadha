@@ -1052,6 +1052,25 @@ dialog.rlb.out{animation:rlb-out .25s ease forwards}
 @media (max-width:640px){.rlb .rlb-a{top:auto;bottom:18px;transform:none}.rlb figure{padding:64px 8px 84px}}
 @media (prefers-reduced-motion:reduce){dialog.rlb[open],dialog.rlb[open]::backdrop,dialog.rlb[open] img,dialog.rlb.out{animation:none}.rlb img{transition:none}}
 </style>
+<style id="loop-css">
+.lp{overflow:hidden}
+.lp .wrap{display:grid;grid-template-columns:1fr auto;align-items:center;gap:72px}
+.lp-t .sub{margin-bottom:28px}
+.lp-cta{display:flex;gap:12px;flex-wrap:wrap}
+.lp-v{position:relative;width:min(340px,40vw,calc((100svh - 190px) * 9 / 16));min-width:170px;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#0d0c0b url(img/kadha-loop-poster.webp) center/cover;box-shadow:0 30px 80px -20px rgba(242,61,28,.28),0 0 0 1px var(--line)}
+.lp-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.lp-v video.on{opacity:1}
+.lp-p{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lp-p svg{width:16px;height:16px}
+.lp-p .i-play{display:none}.lp-v.paused .i-play{display:block}.lp-v.paused .i-pause{display:none}
+.lp-p:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lp-t,.lp-v{transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.lp.pre .lp-t{opacity:0;transform:translateY(24px)}
+.lp.pre .lp-v{opacity:0;transform:translateY(40px) scale(.96)}
+.lp-v{transition-delay:.12s}
+@media (max-width:760px){.lp .wrap{grid-template-columns:1fr;gap:36px;text-align:center}.lp-t .sub{margin:0 auto 24px}.lp-cta{justify-content:center}.lp-v{width:min(320px,76vw,calc((100svh - 140px) * 9 / 16));min-width:220px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.lp-v video,.lp-t,.lp-v{transition:none}.lp.pre .lp-t,.lp.pre .lp-v{opacity:1;transform:none}}
+</style>
 </head>
 <body>
 <a class="skip" href="#stories">Skip to the stories</a>
@@ -1101,6 +1120,28 @@ dialog.rlb.out{animation:rlb-out .25s ease forwards}
   <div class="first-cta rl-cta" data-flip data-rv="5"><button class="btn" type="button" id="rl-res">Reserve Chaathan</button><button class="btn ghost" type="button" id="rl-see">See it up close</button></div>
  </div>
 </div></section>
+
+<section id="loop" class="lp" aria-labelledby="lp-h"><div class="wrap">
+ <div class="lp-t">
+  <p class="eyebrow">One back, many stories</p>
+  <h2 class="serif" id="lp-h">Swap the <em>story.</em></h2>
+  <p class="sub">Every design is a patch that snaps onto the back of the hoodie. Change the story whenever you like.</p>
+  <div class="lp-cta"><a class="btn" href="#stories">Explore the stories</a><a class="btn ghost" href="https://www.instagram.com/wearkadha/" target="_blank" rel="noopener noreferrer">Watch on Instagram</a></div>
+ </div>
+ <div class="lp-v paused" id="lpv">
+  <video muted loop playsinline preload="none" disablepictureinpicture aria-label="Kadha designs on hoodies, zooming from one story into the next" poster="img/kadha-loop-poster.webp"><source type="video/webm; codecs=vp9" data-src="sv/kadha-loop.webm?v=1"><source type="video/mp4" data-src="sv/kadha-loop.mp4?v=1"></video>
+  <button class="lp-p" type="button" aria-label="Pause video"><svg class="i-pause" viewBox="0 0 16 16"><path d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>
+ </div>
+</div></section>
+<script>(()=>{const box=document.getElementById("lpv");if(!box)return;const sec=document.getElementById("loop");if(sec.getBoundingClientRect().top>innerHeight){sec.classList.add("pre");const ro=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){sec.classList.remove("pre");ro.disconnect()}},{rootMargin:"0px 0px -10% 0px"});ro.observe(sec)}const v=box.querySelector("video"),btn=box.querySelector(".lp-p");
+let loaded=false,user=null,vis=false;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const load=()=>{if(loaded)return;loaded=true;v.querySelectorAll("source").forEach(s=>s.src=s.dataset.src);v.load();v.addEventListener("playing",()=>v.classList.add("on"),{once:true})};
+const sync=()=>{box.classList.toggle("paused",v.paused);btn.setAttribute("aria-label",v.paused?"Play video":"Pause video")};
+const play=()=>{load();const p=v.play();if(p&&p.catch)p.catch(()=>{});};
+v.addEventListener("play",sync);v.addEventListener("pause",sync);
+btn.addEventListener("click",()=>{if(v.paused){user=true;play()}else{user=false;v.pause()}});
+new IntersectionObserver(es=>es.forEach(e=>{vis=e.isIntersecting;if(vis&&user!==false&&(!rm||user))play();else if(!vis&&!v.paused)v.pause()}),{rootMargin:"200px 0px",threshold:0.01}).observe(box);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!v.paused)v.pause();else if(!document.hidden&&vis&&user!==false&&(!rm||user))play()});})();</script>
 
 <section id="stories"><div class="wrap">
  <h2 class="serif">The stories</h2>
