@@ -3234,7 +3234,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   const canGL = (() => { try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (_) { return false; } })();
   function load3D() {
     if (h3dP || !canGL) return h3dP;
-    h3dP = import("./js/hoodie3d.js?v=13").then(m => m.createHoodieViewer(h3dHost, { modelUrl: "3d/hoodie.glb?v=1", onZoom: z => zoomed(z),
+    h3dP = import("./js/hoodie3d.js?v=14").then(m => m.createHoodieViewer(h3dHost, { modelUrl: "3d/hoodie.glb?v=1", onZoom: z => zoomed(z),
       onStatus: f => { h3dLoad.style.setProperty("--p", Math.max(8, Math.round(f * 100)) + "%"); } }))
       .then(v => { h3d = v; h3dLoad.classList.remove("on"); if (pick.open && cur) show3D(); else v.pause(); return v; })
       .catch(e => { h3dLoad.classList.remove("on"); h3dP = null; try { console.warn("3D preview unavailable", e); } catch (_) {} return null; });
