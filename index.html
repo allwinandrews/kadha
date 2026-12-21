@@ -120,6 +120,7 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 .su input:not([type=checkbox]),.su select{width:100%;background:#000;border:1px solid #3a3734;color:var(--ink);padding:11px 12px;font:16px/1.4 Inter,sans-serif;border-radius:2px;color-scheme:dark}
 .su input:focus-visible,.su select:focus-visible{outline:none;border-color:var(--ink)}
 .su input[aria-invalid="true"],.su select[aria-invalid="true"]{border-color:var(--flame)}
+#su-code{text-transform:uppercase;letter-spacing:.06em}
 .su-row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
 .su-ok{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--mute);cursor:pointer}
 .su-ok input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--ink)}
@@ -675,7 +676,9 @@ dialog.view .v-x{z-index:6}
 
 .rbar{position:fixed;z-index:7;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));width:min(700px,calc(100% - 32px));display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"th t a x";align-items:center;gap:16px;padding:12px 12px 12px 12px;background:rgba(14,13,12,.9);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border:1px solid #2e2b28;border-radius:16px;box-shadow:0 28px 70px -24px rgba(0,0,0,.9),0 0 50px -20px rgba(242,61,28,.35);transform:translate(-50%,calc(100% + 60px));opacity:0;transition:transform .7s cubic-bezier(.2,.9,.2,1),opacity .45s ease}
 .rbar[hidden]{display:none}
-.rbar.on{transform:translate(-50%,0);opacity:1}
+.rf-n{margin:10px 0 0;padding:10px 12px;border:1px dashed #3a3633;border-radius:10px;font-size:13.5px;line-height:1.45;color:var(--mute)}
+.rf-n b{color:var(--flame);font-weight:600;letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){.rbar.on{transform:translate(-50%,0);opacity:1}
 .rbar-thread{position:absolute;left:18px;right:18px;top:-1px;height:2px;width:calc(100% - 36px);overflow:visible;pointer-events:none}
 .rbar-thread line{stroke:var(--flame);stroke-width:2;stroke-dasharray:7 5;vector-effect:non-scaling-stroke}
 .rbar-thread{clip-path:inset(0 100% 0 0)}
@@ -1351,6 +1354,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&!v.paused)
     <div><label class="lbl" for="su-size">Size</label><select id="su-size" required><option value="">Choose</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>Not sure</option></select></div>
     <div><label class="lbl" for="su-country">Country</label><input id="su-country" name="country" autocomplete="country-name" maxlength="60" required></div>
    </div>
+   <div id="su-code-w"><label class="lbl" for="su-code">Code <span style="opacity:.7">(optional)</span></label><input id="su-code" name="code" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
    <label class="su-ok"><input type="checkbox" id="su-ok" required><span>Message me when the first run opens. We only use this to tell you about Kadha drops.</span></label>
    <p class="su-err" id="su-err" role="alert" hidden></p>
    <div class="dlg-act"><button class="btn ghost" type="button" id="su-cancel">Cancel</button><button class="btn" type="submit" id="su-send">Reserve my spot</button></div>
@@ -1384,6 +1388,32 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&!v.paused)
  <div class="wrap fsmall"><span>© 2026 Kadha</span><span>Designs shown as digital stitch previews.</span><span>3D hoodie based on <a href="https://sketchfab.com/3d-models/hoodiebasemodel-340b9e30d622464d8a27bd732ab8b75a" target="_blank" rel="noopener noreferrer">HoodieBaseModel</a> by Marashe, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, adapted.</span></div>
 </footer>
 
+<script>
+// creator codes: wearkadha.com/?code=PARVATHI (any case). The code is kept 30 days and added to every WhatsApp order and form entry.
+(function () {
+  const CODES = { parvathi: "PARVATHI", aaky: "AAKY" }, KEY = "kadhaRef", DAYS = 30;
+  let code = "", open = null;
+  try {
+    const q = new URLSearchParams(location.search), r = (q.get("code") || "").trim().toLowerCase(), d = (q.get("design") || "").trim().toLowerCase();
+    if (q.has("code") || q.has("design")) { open = { design: d }; q.delete("code"); q.delete("design");
+      history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
+    if (CODES[r]) { code = CODES[r]; localStorage.setItem(KEY, JSON.stringify({ c: code, t: Date.now() })); }
+    else { const v = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (v && Object.values(CODES).includes(v.c) && Date.now() - v.t < DAYS * 864e5) code = v.c; else localStorage.removeItem(KEY); }
+  } catch (_) {}
+  const PERK = "your name in Malayalam on the story card, and free UK delivery";
+  window.kadhaRef = { code, perk: PERK, open,
+    line: () => code ? "\n\nCode: " + code + "\nName for my story card: " : "",
+    tag: () => code ? " | Code " + code : "" };
+  if (!code) return;
+  const note = () => { const n = document.createElement("p"); n.className = "rf-n"; n.innerHTML = "<b>" + code + "</b> applied: " + PERK + "."; return n; };
+  document.addEventListener("DOMContentLoaded", () => {
+    const m = document.getElementById("dlg-msg"); if (m && m.parentNode) m.parentNode.appendChild(note());
+    const b = document.getElementById("bg-send"); if (b && b.parentNode) b.parentNode.insertBefore(note(), b);
+    const w = document.getElementById("su-code-w"); if (w) w.appendChild(note());
+  });
+})();
+</script>
 <script>
 // sound: synthesised swipe/zoom cues plus one real embroidery-machine loop (snd/stitch.mp3, CC0, 24 KB). Only after the visitor's first tap/key; mute toggle remembered per browser.
 // The loop plays only while a design is sewing and part of the pile is on screen.
@@ -1634,6 +1664,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&!v.paused)
     const form = m === "form";
     $("seg-wa").setAttribute("aria-pressed", String(!form)); $("seg-form").setAttribute("aria-pressed", String(form));
     waPart.hidden = form; su.hidden = !form; suDone.hidden = true; suErr.hidden = true;
+    if (form && !$("su-code").value) $("su-code").value = window.kadhaRef.code;
   }
   $("seg-wa").addEventListener("click", () => setMode("wa"));
   $("seg-form").addEventListener("click", () => { setMode("form"); $("su-name").focus(); });
@@ -1650,7 +1681,8 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&!v.paused)
     const c = cardsById[pickEl.value], name = c ? c.querySelector("h3").textContent.trim() : "", series = c ? seriesOf(c) : "";
     const body = new URLSearchParams();
     body.set(F.name, clean($("su-name").value)); body.set(F.contact, clean($("su-contact").value)); body.set(F.wa, clean($("su-wa").value));
-    body.set(F.design, c ? name + (series ? " (" + series + ")" : "") : "Any / not sure");
+    const cd = clean($("su-code").value).toUpperCase().replace(/[^A-Z0-9-]/g, "");
+    body.set(F.design, (c ? name + (series ? " (" + series + ")" : "") : "Any / not sure") + (cd ? " | Code " + cd : ""));
     body.set(F.size, $("su-size").value); body.set(F.country, clean($("su-country").value)); body.set(F.consent, "Yes, message me when the first run opens");
     suSend.disabled = true; suSend.textContent = "Sending...";
     fetch(FORM, { method: "POST", mode: "no-cors", body })
@@ -1659,7 +1691,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&!v.paused)
       .finally(() => { suSend.disabled = false; suSend.textContent = "Reserve my spot"; });
   });
   function clean(t) { return t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").slice(0, MAX).trim(); }
-  function full() { const e = clean(extra.value); return base + (e ? "\n\n" + e : ""); }
+  function full() { const e = clean(extra.value); return base + (e ? "\n\n" + e : "") + window.kadhaRef.line(); }
   function render() { msgEl.textContent = full(); n.textContent = extra.value.length; }
   function close() { dlg.close(); }
   extra.addEventListener("input", render);
@@ -1676,6 +1708,10 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&!v.paused)
     try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
   }
   addEventListener("hashchange", reserveFromHash); reserveFromHash();
+  // link with ?code=PARVATHI and/or ?design=yakshi opens the sign-up form, code filled and design picked
+  (function () { const o = window.kadhaRef.open; if (!o || dlg.open) return;
+    topic = "firstrun"; pickEl.value = o.design && cardsById[o.design] ? o.design : "";
+    show(null); setMode("form"); })();
   $("dlg-send").addEventListener("click", () => {
     const url = "https://wa.me/" + P.join("") + "?text=" + encodeURIComponent(full());
     const w = window.open(url, "_blank", "noopener,noreferrer");
@@ -3435,7 +3471,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
   $("bg-send").addEventListener("click", () => {
     if (!count()) return;
     const ctry = clean($("bg-country").value);
-    const msg = "Hi Kadha! I'd like to reserve from the first run:\n" + lines().join("\n") + "\n" + summary() + "." + (ctry ? "\nDelivery to: " + ctry : "");
+    const msg = "Hi Kadha! I'd like to reserve from the first run:\n" + lines().join("\n") + "\n" + summary() + "." + (ctry ? "\nDelivery to: " + ctry : "") + window.kadhaRef.line();
     const url = "https://wa.me/" + P.join("") + "?text=" + encodeURIComponent(msg);
     const w = window.open(url, "_blank", "noopener,noreferrer"); if (!w) location.href = url;
     $("bg-sent-h").textContent = "Message ready."; $("bg-sent-p").textContent = "Press send in WhatsApp. We'll reply there to confirm your order. No payment until then.";
@@ -3453,7 +3489,7 @@ ${stud(X + 5, Y + 5)}${stud(X + W - 5, Y + 5)}${stud(X + 5, Y + H - 5)}${stud(X 
     const sizes = [...new Set(items.map(it => it.s))];
     const body = new URLSearchParams();
     body.set(F.name, clean($("bg-name").value)); body.set(F.contact, clean($("bg-contact").value)); body.set(F.wa, clean($("bg-wanum").value));
-    body.set(F.design, ("BAG: " + lines().join("; ") + " | " + summary()).slice(0, 1500));
+    body.set(F.design, ("BAG: " + lines().join("; ") + " | " + summary() + window.kadhaRef.tag()).slice(0, 1500));
     body.set(F.size, sizes.length === 1 ? sizes[0] : "Not sure"); body.set(F.country, clean($("bg-country2").value));
     body.set(F.consent, "Yes, message me when the first run opens");
     const btn = $("bg-fsend"); btn.disabled = true; btn.textContent = "Sending...";
